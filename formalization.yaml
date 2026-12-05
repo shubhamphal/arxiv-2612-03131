@@ -1,0 +1,220 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Exact Diagonal Ramsey Numbers of Even Cycles with Pendant Edges at One Vertex (arXiv:2612.03131)"
+  description: >-
+    Unconditional, computer-free Lean 4 resolution of Question 6.1 of Om Shah
+    ("The Ramsey number of a hexagon with k pendant edges at one vertex is
+    2k+5 for even k >= 4", arXiv:2612.03131, December 2, 2026) together with
+    the complete above-midpoint parity dichotomy for Conjecture 4.2 of Richard
+    M. Low and Ardak Kapbasov (Australasian Journal of Combinatorics 94 (2026),
+    no. 1, 221-234), accompanied by the AMS LaTeX paper in
+    paper/arxiv_2612_03131.tex. For every even integer n >= 6 and every integer
+    k >= n/2 + 1, we prove uniformly from first principles that R(C_n^k) =
+    R(B_{k, n}) = 2k + n - 1, where C_n^k is the n-cycle with k pendant edges
+    at a single vertex and B_{k, n} is its spanning broom tree (independently
+    proving the corresponding case of Theorem 2 of Pei Yu and Yusheng Li,
+    2016). Specializing to even n >= 8 and k >= n/2 with k + n/2 odd answers
+    Question 6.1 of Shah in the affirmative; combining with Harary's star
+    formula R(K_{1, d}) refutes the odd-(k + n/2) half of Conjecture 4.2 of
+    Low and Kapbasov by an exact gap of 1 for all even n >= 6 and k >= n/2,
+    confirms the even-(k + n/2) half for all even n >= 6 and k >= n/2 + 1, and
+    establishes constructive sharpness of k >= n/2 and n >= 6 together with
+    the balanced every-vertex theorem, the sharp asymmetric bipartite
+    path-cycle Ramsey theorem K_{2m+1, 2m-1} -> (P_{2m-1}^L, C_{2m}), and the
+    sharp half-density incidence Hamilton-path theorem.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+  license: "Apache-2.0"
+  homepage: "https://github.com/shubhamphal/arxiv-2612-03131"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C38", "05C55", "05D10"]
+
+sources:
+  - title: "Exact Diagonal Ramsey Numbers of Even Cycles with Pendant Edges at One Vertex"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/arxiv_2612_03131.tex"
+    relationship: "other"
+    note: "Original computer-free evaluation R(C_n^k) = R(B_{k, n}) = 2k + n - 1 for all even n >= 6 and all k >= n/2 + 1, resolving Question 6.1 of Shah (arXiv:2612.03131) and establishing the complete parity dichotomy for Conjecture 4.2 of Low and Kapbasov (2026) above n/2, the balanced every-vertex theorem, the sharp asymmetric bipartite path-cycle Ramsey theorem, the sharp half-density incidence Hamilton-path theorem, the unbalanced half-density embedding theorem, Harary's star formula, and constructive k < n/2 and n = 4 lower bounds, formalized in Lean 4 with companion AMS LaTeX paper (paper/arxiv_2612_03131.tex, paper/arxiv_2612_03131.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "The Ramsey number of a hexagon with k pendant edges at one vertex is 2k+5 for even k >= 4"
+    authors:
+      - "Om Shah"
+    id: "https://arxiv.org/abs/2612.03131"
+    type: "preprint"
+    location: "https://arxiv.org/abs/2612.03131"
+    relationship: "background"
+    note: "Source preprint arXiv:2612.03131v1 (math.CO, submitted December 2, 2026 by Om Shah), proving R(C_6^k) = 2k + 5 for even k >= 4 and posing Question 6.1 on whether R(C_n^k) = 2k + n - 1 holds for every even n >= 8 and every k >= n/2 with k + n/2 odd (equivalently whether closing the broom B_{k, n} into C_n^k preserves the diagonal Ramsey number)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Diagonal graph Ramsey numbers of even cycles with pendant edges"
+    authors:
+      - "Richard M. Low"
+      - "Ardak Kapbasov"
+    type: "paper"
+    location: "Australasian Journal of Combinatorics 94 (2026), no. 1, 221-234 (https://ajc.maths.uq.edu.au/v94.p221)"
+    relationship: "background"
+    note: "Formulates Conjecture 4.2 predicting R(C_n^k) = R(K_{1, k + n/2}) for all even n >= 6 and k >= n/2 (refuted here by exact gap 1 whenever k + n/2 is odd and proved here whenever k >= n/2 + 1 and k + n/2 is even), alongside Low and Kapbasov (Theory and Applications of Graphs 10 (2023), no. 1, Article 9, doi:10.20429/tag.2023.10109)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "All Ramsey numbers for brooms in graphs"
+    authors:
+      - "Pei Yu"
+      - "Yusheng Li"
+    type: "paper"
+    location: "Electronic Journal of Combinatorics 23 (2016), no. 3, Paper No. 3.29 (doi:10.37236/5419)"
+    relationship: "background"
+    note: "Determines diagonal Ramsey numbers of broom trees (including R(B_{k, n}) = 2k + 2 floor(n/2) - 1 for 4 <= n <= 2k - 2, hence 2k + n - 1 for even n in this range, proved independently for even n >= 6 in broomGraph_ramsey_eq), alongside Harary (1972, doi:10.1007/BFb0067364) and Faudree-Schelp (1974, doi:10.1016/0012-365X(74)90151-4)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing extremal and Ramsey-theoretic proof construction, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 6 hours end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from Question 6.1 of arXiv:2612.03131 (and Conjecture 4.2 of Low and Kapbasov, 2026); formalized from first principles over Mathlib.Combinatorics.SimpleGraph.DegreeSum without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents discovered the general-m balanced anchored embedding, asymmetric bipartite path-cycle DFS/augmentation proof, and half-density incidence Hamilton-path and unbalanced embedding theorems, wrote Arxiv261203131.lean, and prepared paper/arxiv_2612_03131.tex."
+
+fidelity:
+  divergences: >-
+    None. Finite simple graphs C_n^k (pendantCycle n k on Fin n + Fin k),
+    B_{k, n} (broomGraph k n on Fin n + Fin k), and K_{1, d} (starGraph d on
+    Option (Fin d)), not-necessarily-induced monochromatic subgraph copies in
+    two-colorings (G, G^c) of K_N (HasMonochromaticCopy, IsRamseyUpper), and
+    the two-color diagonal Ramsey number R(H) = sInf {N : Nat | IsRamseyUpper
+    H N} (diagonalRamsey) are defined directly over Mathlib SimpleGraph,
+    matching Question 6.1 of arXiv:2612.03131 and Conjecture 4.2 of Low and
+    Kapbasov (2026) verbatim with zero unformalized hypotheses and proving
+    finiteness/attainability of R(H) directly without external Ramsey imports.
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and official comparator across all 21 exported theorems (zero sorry, zero decide tactic or native_decide, zero set_option or maxHeartbeats overrides, depending solely on propext, Classical.choice, and Quot.sound), independent finite-graph check of all parametric formulas and small Ramsey values, verbatim fidelity audit against arXiv:2612.03131 Question 6.1 and Low-Kapbasov (2026) Conjecture 4.2, and 33/33 declaration-level alignment check against paper/arxiv_2612_03131.tex."
+
+alignment:
+  namespace: "Arxiv261203131"
+  statements:
+    - source: "Section 1.2 & Section 7.1 (paper/arxiv_2612_03131.tex); spanning broom subgraph inclusion B_{k, n} <= C_n^k"
+      lean: "Arxiv261203131.broomGraph_le_pendantCycle"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves broomGraph k n <= pendantCycle n k for every n >= 2 and every k."
+    - source: "Proposition 2.1(1) (paper/arxiv_2612_03131.tex); balanced two-clique lower bound for brooms"
+      lean: "Arxiv261203131.broomGraph_ramsey_ge_two_mul_add_sub_one"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(B_{k, n}) >= 2k + n - 1 for every even n >= 4 and every k >= 1."
+    - source: "Proposition 2.1(1) (paper/arxiv_2612_03131.tex); balanced two-clique lower bound for pendant even cycles"
+      lean: "Arxiv261203131.pendantCycle_ramsey_ge_two_mul_add_sub_one"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(C_n^k) >= 2k + n - 1 for every even n >= 4 and every k >= 1."
+    - source: "Proposition 2.1(2) (paper/arxiv_2612_03131.tex); asymmetric two-clique lower bound for pendant even cycles"
+      lean: "Arxiv261203131.pendantCycle_ramsey_ge_three_half_add_sub_one"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(C_n^k) >= 3(n/2) + k - 1 for every even n >= 4 and every k >= 1."
+    - source: "Proposition 2.1(3) (paper/arxiv_2612_03131.tex); strict failure of 2k + n - 1 for 1 <= k < n/2"
+      lean: "Arxiv261203131.pendantCycle_ramsey_gt_of_lt_half"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(C_n^k) > 2k + n - 1 for every even n >= 4 and every 1 <= k < n/2."
+    - source: "Proposition 2.2 (paper/arxiv_2612_03131.tex); strict necessity of n >= 6 via R(C_4^k) >= 2k + 4 for odd k"
+      lean: "Arxiv261203131.pendantCycle_four_ramsey_ge_of_odd"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(C_4^k) >= 2k + 4 for every odd k >= 1."
+    - source: "Proposition 2.3 (paper/arxiv_2612_03131.tex); Harary's diagonal Ramsey formula for stars K_{1, d}"
+      lean: "Arxiv261203131.starGraph_ramsey_eq"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(K_{1, d}) = 2d - 1 for even d >= 1 and R(K_{1, d}) = 2d for odd d >= 1."
+    - source: "Theorem 1.4 (paper/arxiv_2612_03131.tex); balanced every-vertex anchored pendant-cycle embedding"
+      lean: "Arxiv261203131.pendantCycle_balanced_anchored"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves that for every m >= 3 and k >= m - 1, every vertex of a (k + m - 1)-regular graph on 2(k + m - 1) + 1 vertices is the pendant hub of a monochromatic copy of C_{2m}^k."
+    - source: "Theorem 1.5(1) (paper/arxiv_2612_03131.tex); asymmetric bipartite path-cycle Ramsey theorem"
+      lean: "Arxiv261203131.bipartite_leftPath_or_evenCycle"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves K_{2m+1, 2m-1} -> (P_{2m-1}^L, C_{2m}) across disjoint sets L, M with |L| >= 2m + 1 and |M| >= 2m - 1 for every m >= 3."
+    - source: "Theorem 1.5(2) (paper/arxiv_2612_03131.tex); sharpness of bipartite path-cycle theorem on K_{2m-1, 2m-2}"
+      lean: "Arxiv261203131.bipartite_leftPath_or_evenCycle_sharp_balanced"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Constructs for every m >= 3 a two-coloring of K_{2m-1, 2m-2} with neither a red L-ended P_{2m-1} nor a blue C_{2m}."
+    - source: "Theorem 1.5(3) (paper/arxiv_2612_03131.tex); right-part sharpness of bipartite path-cycle theorem on K_{N, 2m-3}"
+      lean: "Arxiv261203131.bipartite_leftPath_or_evenCycle_sharp_right"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Constructs for every m >= 3 and every N a two-coloring of K_{N, 2m-3} with neither a red L-ended P_{2m-1} nor a blue C_{2m}."
+    - source: "Theorem 1.6(1) (paper/arxiv_2612_03131.tex); half-density incidence Hamilton-path theorem"
+      lean: "Arxiv261203131.halfDensity_incidence_hamiltonPath"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves that every family of m subsets (1 <= m <= q) of a set B of size at most 2q, each of size at least q, with connected overlap graph admits an incidence Hamilton path."
+    - source: "Theorem 1.6(2) (paper/arxiv_2612_03131.tex); complete-overlap sunflower sharpness at q = m - 1"
+      lean: "Arxiv261203131.halfDensity_incidence_hamiltonPath_sharp"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Constructs for every m >= 4 a family of m subsets of Fin (2(m - 1)) of size at least m - 1 with complete overlap graph and no incidence Hamilton path."
+    - source: "Theorem 1.7 (paper/arxiv_2612_03131.tex); unbalanced half-density monochromatic C_{2m}^k theorem"
+      lean: "Arxiv261203131.pendantCycle_unbalanced_monochromatic"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves that for every m >= 3 and k >= m + 1, every two-coloring of K_{2k+2m-1} with a vertex of red degree at least k + m contains a monochromatic copy of C_{2m}^k."
+    - source: "Theorem 1.1 & Section 7.1 (paper/arxiv_2612_03131.tex); main Ramsey upper bound R(C_n^k) <= 2k + n - 1"
+      lean: "Arxiv261203131.pendantCycle_isRamseyUpper"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves IsRamseyUpper (pendantCycle n k) (2k + n - 1) for every even n >= 6 and every k >= n/2 + 1."
+    - source: "Theorem 1.1 (paper/arxiv_2612_03131.tex); exact diagonal Ramsey number R(C_n^k) = 2k + n - 1"
+      lean: "Arxiv261203131.pendantCycle_ramsey_eq"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves diagonalRamsey (pendantCycle n k) = 2k + n - 1 for every even n >= 6 and every k >= n/2 + 1."
+    - source: "Theorem 1.1 (paper/arxiv_2612_03131.tex); exact diagonal Ramsey number R(B_{k, n}) = 2k + n - 1"
+      lean: "Arxiv261203131.broomGraph_ramsey_eq"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves diagonalRamsey (broomGraph k n) = 2k + n - 1 for every even n >= 6 and every k >= n/2 + 1."
+    - source: "Theorem 1.1 (paper/arxiv_2612_03131.tex); broom-closure invariance R(C_n^k) = R(B_{k, n})"
+      lean: "Arxiv261203131.pendantCycle_ramsey_eq_broomGraph_ramsey"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves diagonalRamsey (pendantCycle n k) = diagonalRamsey (broomGraph k n) for every even n >= 6 and every k >= n/2 + 1."
+    - source: "Theorem 1.3(1) (paper/arxiv_2612_03131.tex); refutation of odd-parity Conjecture 4.2 of Low and Kapbasov (2026)"
+      lean: "Arxiv261203131.low_kapbasov_conjecture_refuted_of_odd"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(C_n^k) + 1 = R(K_{1, k + n/2}) for every even n >= 6 and every k >= n/2 with k + n/2 odd."
+    - source: "Theorem 1.3(2) (paper/arxiv_2612_03131.tex); proof of even-parity Conjecture 4.2 of Low and Kapbasov (2026) above n/2"
+      lean: "Arxiv261203131.low_kapbasov_conjecture_even"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(C_n^k) = R(K_{1, k + n/2}) for every even n >= 6 and every k >= n/2 + 1 with k + n/2 even."
+    - source: "Theorem 1.2 (paper/arxiv_2612_03131.tex); affirmative resolution of Question 6.1 of Shah (arXiv:2612.03131)"
+      lean: "Arxiv261203131.arxiv_2612_03131_question"
+      module: "Arxiv261203131"
+      status: "proved"
+      note: "Proves R(C_n^k) = 2k + n - 1 for every even n >= 8 and every k >= n/2 with k + n/2 odd."

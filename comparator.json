@@ -1,0 +1,33 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Arxiv261203131.broomGraph_le_pendantCycle",
+    "Arxiv261203131.broomGraph_ramsey_ge_two_mul_add_sub_one",
+    "Arxiv261203131.pendantCycle_ramsey_ge_two_mul_add_sub_one",
+    "Arxiv261203131.pendantCycle_ramsey_ge_three_half_add_sub_one",
+    "Arxiv261203131.pendantCycle_ramsey_gt_of_lt_half",
+    "Arxiv261203131.pendantCycle_four_ramsey_ge_of_odd",
+    "Arxiv261203131.starGraph_ramsey_eq",
+    "Arxiv261203131.pendantCycle_balanced_anchored",
+    "Arxiv261203131.bipartite_leftPath_or_evenCycle",
+    "Arxiv261203131.bipartite_leftPath_or_evenCycle_sharp_balanced",
+    "Arxiv261203131.bipartite_leftPath_or_evenCycle_sharp_right",
+    "Arxiv261203131.halfDensity_incidence_hamiltonPath",
+    "Arxiv261203131.halfDensity_incidence_hamiltonPath_sharp",
+    "Arxiv261203131.pendantCycle_unbalanced_monochromatic",
+    "Arxiv261203131.pendantCycle_isRamseyUpper",
+    "Arxiv261203131.pendantCycle_ramsey_eq",
+    "Arxiv261203131.broomGraph_ramsey_eq",
+    "Arxiv261203131.pendantCycle_ramsey_eq_broomGraph_ramsey",
+    "Arxiv261203131.low_kapbasov_conjecture_refuted_of_odd",
+    "Arxiv261203131.low_kapbasov_conjecture_even",
+    "Arxiv261203131.arxiv_2612_03131_question"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

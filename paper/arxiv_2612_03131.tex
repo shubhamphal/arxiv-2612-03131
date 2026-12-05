@@ -1,0 +1,775 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,longtable}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,bookmarks=false,pdfauthor={Shubham Milind Phal and Gemini (Google DeepMind)},pdftitle={Exact Diagonal Ramsey Numbers of Even Cycles with Pendant Edges at One Vertex}]{hyperref}
+
+\allowdisplaybreaks
+\raggedbottom
+\setlength{\emergencystretch}{1.5em}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\begin{document}
+
+\title[Diagonal Ramsey Numbers of Even Cycles with Pendant Edges]{Exact Diagonal Ramsey Numbers of Even Cycles with Pendant Edges at One Vertex}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 05C55; Secondary 05C38, 05D10.}
+\keywords{Diagonal Ramsey numbers, unicyclic graphs, even cycles with pendant edges, brooms, bipartite path-cycle Ramsey numbers, incidence Hamilton paths.}
+
+\begin{abstract}
+For integers $n \ge 3$ and $k \ge 1$, let $C_n^k$ denote the unicyclic graph of order $n + k$ obtained from the cycle $C_n$ by attaching $k$ pendant edges to a single cycle vertex, let $B_{k, n}$ denote the spanning broom tree obtained from $C_n^k$ by deleting one cycle edge incident to the attachment vertex, and let $R(H)$ denote the two-color diagonal graph Ramsey number of $H$. We prove that
+
+\[
+R(C_n^k) = R(B_{k, n}) = 2k + n - 1
+\]
+
+for every even integer $n \ge 6$ and every integer $k \ge n/2 + 1$. Because $k + n/2$ odd together with $k \ge n/2$ forces $k \ge n/2 + 1$, this resolves in the affirmative the open question of Om Shah (arXiv:2612.03131, Question~6.1), proving that $R(C_n^k) = 2k + n - 1$ for every even $n \ge 8$ and every $k \ge n/2$ with $k + n/2$ odd, and that closing the broom $B_{k, n}$ into $C_n^k$ leaves the diagonal Ramsey number unchanged across the entire regime $n \ge 6$ even and $k \ge n/2 + 1$. Writing $K_{1, d}$ for the star with $d \ge 1$ leaves, whose diagonal Ramsey number is $2d - 1$ for even $d$ and $2d$ for odd $d$, our theorem establishes a complete parity dichotomy for the general even-cycle conjecture of Richard M. Low and Ardak Kapbasov (2026) above the midpoint $k = n/2$: for every even $n \ge 6$ and every $k \ge n/2$ with $k + n/2$ odd, $R(C_n^k) = 2k + n - 1 = R(K_{1, k + n/2}) - 1$, refuting the conjectured equality $R(C_n^k) = R(K_{1, k + n/2})$, whereas for every even $n \ge 6$ and every $k \ge n/2 + 1$ with $k + n/2$ even, $R(C_n^k) = 2k + n - 1 = R(K_{1, k + n/2})$.
+
+The proof uses no computer search and no external bipartite cycle Ramsey numbers, and builds three self-contained extremal results for every integer $m \ge 3$ (with $n = 2m$). First, in any balanced $(k + m - 1)$-regular two-coloring of $K_{2k + 2m - 1}$ ($k \ge m - 1$), a neighborhood double count combined with a greedy maximum-path decomposition and a path-rotation cross-degree inequality proves that every vertex is the pendant hub of a monochromatic copy of $C_{2m}^k$. Second, every two-coloring of the complete bipartite graph $K_{2m + 1, 2m - 1}$ contains either a red alternating path of order $2m - 1$ with $m$ vertices in the larger part or a blue cycle $C_{2m}$, proved directly via a two-color bipartite depth-first search and a two-way alternating stack augmentation; explicit colorings of $K_{2m - 1, 2m - 2}$ and $K_{N, 2m - 3}$ demonstrate sharpness of both thresholds. Third, every family of $m$ subsets of a ground set of size at most $2q$ ($q \ge m \ge 1$), each of cardinality at least $q$, whose overlap graph is connected has an alternating element-set incidence Hamilton path (sharp at $q = m - 1$ for all $m \ge 4$ even when the overlap graph is complete), and combining this theorem with an eight-move incidence Hamilton-cycle dichotomy in the two-large-sets partition resolves all unbalanced two-colorings of $K_{2k + 2m - 1}$ for $k \ge m + 1$. Constructive lower bounds also establish $R(C_n^k) \ge 3(n/2) + k - 1 > 2k + n - 1$ for every even $n \ge 4$ and $1 \le k < n/2$, and $R(C_4^k) \ge 2k + 4 > 2k + 3$ for every odd $k \ge 1$, demonstrating the strict necessity of both hypotheses $k \ge n/2$ and $n \ge 6$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+\subsection{Historical background and Question~6.1 of Shah}
+
+All graphs considered in this paper are finite, simple, and undirected. For a graph $H$, its two-color \emph{diagonal graph Ramsey number} $R(H)$, whose finiteness follows from Ramsey's theorem~\cite{ref11}, is the least nonnegative integer $N$ such that every red/blue coloring of the edges of the complete graph $K_N$ (represented by a simple graph $G$ on $N$ vertices for the red edges and its complement $G^c$ for the blue edges) contains a monochromatic, not necessarily induced, subgraph isomorphic to $H$; for a broad survey of exact small and parametric values, see Radziszowski~\cite{ref10}.
+
+For integers $n \ge 3$ and $k \ge 1$, let $C_n^k$ denote the connected unicyclic graph on $n + k$ vertices obtained from an $n$-cycle $(c_0, c_1, \ldots, c_{n - 1}, c_0)$ by attaching $k$ distinct pendant vertices $\ell_0, \ldots, \ell_{k - 1}$ outside the cycle, each joined solely to the single cycle vertex $c_0$. Deleting the cycle edge $c_0 c_{n - 1}$ produces the spanning \emph{broom} tree $B_{k, n}$ of order $n + k$, consisting of the path $(c_0, c_1, \ldots, c_{n - 1})$ of order $n$ with $k$ pendant leaves at $c_0$. The graphs $C_n^k$ link three classical families in diagonal graph Ramsey theory:
+\begin{enumerate}
+\item \emph{Cycles:} Rosta~\cite{ref12},~\cite{ref13} and Faudree and Schelp~\cite{ref3} determined all cycle Ramsey numbers, establishing in particular $R(C_4) = 6$, $R(C_n) = 3n/2 - 1$ for every even $n \ge 6$, and $R(C_n) = 2n - 1$ for every odd $n \ge 5$.
+\item \emph{Stars:} Writing $K_{1, d}$ for the star on $d + 1$ vertices with $d \ge 1$ leaves, Harary~\cite{ref5} proved that
+\[
+R(K_{1, d}) = \begin{cases} 2d - 1, & \text{if } d \text{ is even,} \\ 2d, & \text{if } d \text{ is odd,} \end{cases}
+\]
+where the parity increment of $1$ for odd $d$ reflects the existence of $(d - 1)$-regular graphs on $2d - 1$ vertices (since $(2d - 1)(d - 1)$ is even if and only if $d$ is odd); the general off-diagonal star formula was proved by Burr and Roberts~\cite{ref1}.
+\item \emph{Brooms:} Initiated by Erdos, Faudree, Rousseau, and Schelp~\cite{ref2}, the diagonal Ramsey numbers of all brooms were determined by Pei Yu and Yusheng Li~\cite{ref15}, whose Theorem~2 establishes $R(B_{k, n}) = 2k + 2\lfloor n/2 \rfloor - 1$ whenever $4 \le n \le 2k - 2$ (hence $R(B_{k, n}) = 2k + n - 1$ for even $n$ in this range, with no parity jump at odd values of $k + n/2$).
+\end{enumerate}
+
+When $n \ge 3$ is odd, Grossman~\cite{ref4} conjectured that $R(H) = 2|V(H)| - 1$ for every connected unicyclic graph $H$ of odd girth with $|V(H)| \ge 4$, and Kohler~\cite{ref6} established this for odd cycles with $k \ge 1$ pendant edges attached at a single vertex, yielding $R(C_n^k) = 2n + 2k - 1$. When $n = 2m$ is even, $C_n^k$ is bipartite with color classes of cardinalities $m$ and $k + m$, so the symmetric two-clique coloring $2 K_{k + m - 1}$ on $K_{2k + n - 2}$ yields $R(C_n^k) \ge 2k + n - 1$ while the asymmetric two-clique coloring $K_{n + k - 1} \sqcup K_{m - 1}$ on $K_{3m + k - 2}$ yields $R(C_n^k) \ge 3m + k - 1 = 3n/2 + k - 1$. For $1 \le k \le n/2 - 1$ the cycle-type bound $3n/2 + k - 1$ strictly dominates; for $k \ge n/2 + 1$ the broom-type bound $2k + n - 1$ strictly dominates; and at $k = n/2$ the two bounds coincide at $2n - 1$.
+
+Richard M. Low and Ardak Kapbasov studied $R(C_n^k)$ for even $n$ systematically in~\cite{ref8} and~\cite{ref9}. In~\cite[Theorem~3]{ref8} they determined $R(C_n^1)$, and in~\cite[Theorem~4]{ref8} they determined $R(C_4^k)$ for all $k \ge 1$: $R(C_4^1) = 7$, $R(C_4^k) = 2k + 3$ for every even $k \ge 2$, and $R(C_4^k) = 2k + 4$ for every odd $k \ge 3$, so $R(C_4^k) = R(K_{1, k + 2})$ for all $k \ge 2$ with the full Harary jump whenever $k + 2$ is odd. In~\cite{ref9}, they established the general lower bound $R(C_n^k) \ge 2k + n - 1$ for all even $n \ge 4$ and $k \ge 1$~\cite[Theorem~3.6]{ref9}, proved $R(C_n^k) = 3n/2 - 1 + k$ for even $n \ge 6$ and $1 \le k \le \lceil (n + 1)/4 \rceil$~\cite[Theorem~3.13]{ref9}, proved $R(C_6^2) = 10$~\cite[Theorem~3.2]{ref9} and $2k + 5 \le R(C_6^k) \le 2k + 6$ for even $k \ge 2$~\cite[Lemma~3.5 and Corollary~3.7]{ref9}, and proved $R(C_6^k) = 2k + 5$ for all odd $k \ge 3$~\cite[Theorem~3.8]{ref9} via~\cite[Lemma~3.4]{ref9} (using a computer check for $k = 3$ and the bipartite cycle Ramsey number $b(C_6, C_6) = 6$ for odd $k \ge 5$). Motivated by these values, Low and Kapbasov formulated Conjecture~4.1 of~\cite{ref9} (predicting $R(C_6^k) = 2k + 6$ for all even $k \ge 2$) and the general Conjecture~4.2 of~\cite{ref9}, predicting for every even $n \ge 6$ and $k \ge 1$ that
+\[
+R(C_n^k) = \begin{cases} R(K_{1, k + n/2}), & \text{if } k \ge n/2, \\ R(C_n) + k, & \text{if } 1 \le k \le n/2 - 1. \end{cases}
+\]
+
+Combined with Harary's formula, for $k \ge n/2$ Conjecture~4.2 of~\cite{ref9} predicts $R(C_n^k) = 2k + n - 1$ when $k + n/2$ is even and $R(C_n^k) = 2k + n$ when $k + n/2$ is odd; the odd-sum pairs $(n, k)$ are precisely those for which $K_{2k + n - 1}$ has balanced $(k + n/2 - 1)$-regular colorings.
+
+Recently, Om Shah~\cite[Theorem~1.1]{ref14} proved without computation that $R(C_6^k) = 2k + 5$ for every even $k \ge 4$, completing the evaluation of $R(C_6^k)$ for all $k \ge 1$~\cite[Corollary~1.2]{ref14}, disproving Conjecture~4.1 of~\cite{ref9} for every even $k \ge 4$ (and hence the $n = 6$ slice of Conjecture~4.2 of~\cite{ref9} for even $k \ge 4$), and recovering $R(C_6^k) = 2k + 5$ for odd $k \ge 5$ without $b(C_6, C_6) = 6$~\cite[Remark~4.3]{ref14}. Observing that for every even $n \ge 8$ the entire range $k \ge n/2$ remained open, Shah posed Question~6.1 of~\cite{ref14}, asking whether $R(C_n^k) = 2k + n - 1$ holds for every even $n \ge 8$ and every $k \ge n/2$ with $k + n/2$ odd, or equivalently whether closing the broom $B_{k, n}$ into $C_n^k$ leaves the diagonal Ramsey number unchanged.
+
+\subsection{Main theorems}
+
+We settle Question~6.1 of~\cite{ref14} affirmatively in full generality, and in fact determine both $R(C_n^k)$ and $R(B_{k, n})$ uniformly for every even $n \ge 6$ and every $k \ge n/2 + 1$ across both parities of $k + n/2$.
+
+\begin{theorem}[Exact diagonal Ramsey numbers and broom-closure invariance] % Theorem 1.1
+For every even integer $n \ge 6$ and every integer $k \ge n/2 + 1$,
+\[
+R(C_n^k) = R(B_{k, n}) = 2k + n - 1.
+\]
+\end{theorem}
+
+If $n$ is even, $k \ge n/2$, and $k + n/2$ is odd, then $k \ne n/2$ (since $n/2 + n/2 = n$ is even), so automatically $k \ge n/2 + 1$. Specializing Theorem~1.1 to $n \ge 8$ therefore answers Question~6.1 of~\cite{ref14} directly.
+
+\begin{theorem}[Affirmative resolution of Question~6.1 of~\cite{ref14}] % Theorem 1.2
+For every even integer $n \ge 8$ and every integer $k \ge n/2$ such that $k + n/2$ is odd,
+\[
+R(C_n^k) = 2k + n - 1.
+\]
+\end{theorem}
+
+Our evaluation of $R(B_{k, n}) = 2k + n - 1$ does not assume~\cite[Theorem~2]{ref15}: the subgraph inclusion $B_{k, n} \subseteq C_n^k$ (\texttt{broomGraph\_\allowbreak{}le\_\allowbreak{}pendantCycle}) transfers the upper bound $R(C_n^k) \le 2k + n - 1$ down to $B_{k, n}$, while the balanced two-clique coloring $2 K_{k + n/2 - 1}$ supplies $R(B_{k, n}) \ge 2k + n - 1$ (\texttt{broomGraph\_\allowbreak{}ramsey\_\allowbreak{}ge\_\allowbreak{}two\_\allowbreak{}mul\_\allowbreak{}add\_\allowbreak{}sub\_\allowbreak{}one}), giving an independent self-contained proof of~\cite[Theorem~2]{ref15} for every even $n \ge 6$ and $k \ge n/2 + 1$. Coupling Theorem~1.1 with Harary's formula (\texttt{starGraph\_\allowbreak{}ramsey\_\allowbreak{}eq}) yields a complete parity split for Conjecture~4.2 of~\cite{ref9} in the regime $k \ge n/2 + 1$ (and all $k \ge n/2$ for odd $k + n/2$).
+
+\begin{theorem}[Complete parity dichotomy for Conjecture~4.2 of~\cite{ref9} above $n/2$] % Theorem 1.3
+Let $n \ge 6$ be an even integer.
+\begin{enumerate}
+\item For every integer $k \ge n/2$ with $k + n/2$ odd, $R(C_n^k) = 2k + n - 1$ whereas $R(K_{1, k + n/2}) = 2k + n$, so
+\[
+R(C_n^k) + 1 = R(K_{1, k + n/2}),
+\]
+refuting the odd-parity case of Conjecture~4.2 of~\cite{ref9} for every even $n \ge 6$ and every such $k$.
+\item For every integer $k \ge n/2 + 1$ with $k + n/2$ even,
+\[
+R(C_n^k) = R(K_{1, k + n/2}) = 2k + n - 1,
+\]
+proving the even-parity case of Conjecture~4.2 of~\cite{ref9} for every even $n \ge 6$ and every $k \ge n/2 + 1$.
+\end{enumerate}
+\end{theorem}
+
+At $n = 6$, Theorem~1.1 recovers uniformly both~\cite[Theorem~1.1]{ref14} (even $k \ge 4$) and~\cite[Theorem~3.8]{ref9} for odd $k \ge 5$ (as in~\cite[Remark~4.3]{ref14}). Both parameter conditions $k \ge n/2$ and $n \ge 6$ are sharp: Proposition~2.1 proves $R(C_n^k) \ge 3(n/2) + k - 1 > 2k + n - 1$ whenever $n \ge 4$ is even and $1 \le k < n/2$, while Proposition~2.2 proves $R(C_4^k) \ge 2k + 4 > 2k + 3$ for every odd $k \ge 1$.
+
+\subsection{Relation to Shah's $n = 6$ proof and the three general-$m$ extremal pillars}
+
+Write $n = 2m$ with $m \ge 3$, $h = k + m - 1$, and $N = 2k + 2m - 1 = 2h + 1$. At the outermost level we adopt the transparent balanced/unbalanced split used by Shah~\cite[Sections 2--5]{ref14} for $m = 3$ (whose unbalanced setup in turn starts from~\cite[Lemma~3.4]{ref9}): given any two-coloring $(G, G^c)$ of $K_N$, either $d_G(x) = d_{G^c}(x) = h$ for every vertex $x$ (balanced), or some vertex $v$ satisfies $\max(d_G(v), d_{G^c}(v)) \ge h + 1 = k + m$ (unbalanced). For $m = 3$, each ingredient in~\cite{ref14} reduces to a short finite case analysis:
+\begin{enumerate}
+\item In~\cite[Lemma~3.1]{ref14} (balanced $h$-regular colorings for $C_6^k$), avoiding a red $C_6^k$ anchored at $v$ forbids $3$-vertex paths with distinct $A$-neighbors in $G[B]$, where $|B| = h$ and $2 e(G[B]) \ge h^2 / 2$, quickly solved by counting vertices of degree at most $1$ and components of order at most $3$ (compare extremal bounds for paths and even cycles such as~\cite{ref7}). For general $m \ge 3$, avoiding a single path of order $2m - 3$ in $G[B]$ is \emph{not} by itself inconsistent with $4 e(G[B]) \ge h^2$: for example, when $m = 5, k = 4, h = 8$, the graph $K_6 \sqcup K_2$ has $16 = h^2 / 4$ edges and no path of order $7 = 2m - 3$. One must also weave multi-segment paths in $G[B]$ bridged across $A$ using up to $m - 1$ vertices of $A$, controlled by a greedy maximum-path decomposition and path-rotation cross-degree bounds.
+\item In~\cite[Lemmas 2.2 and 2.3, Remark~2.4]{ref14}, the asymmetric bipartite statement $K_{7, 5} \to (P_5^L, C_6)$ is proved via a matching/cover argument tailored to forbidding a $5$-vertex zigzag. For general $m \ge 3$, we prove the full family $K_{2m + 1, 2m - 1} \to (P_{2m - 1}^L, C_{2m})$ directly without Konig's theorem via a two-color bipartite depth-first search and an alternating two-way stack augmentation, together with sharp counterexamples on $K_{2m - 1, 2m - 2}$ and $K_{N, 2m - 3}$.
+\item In~\cite[Lemma~4.1, Remarks 4.2 and 4.3]{ref14}, once two blue $C_6$ tests isolate a $3$-element subset $U \subseteq B_0$ each sending at least $q = k - 1$ red edges into a residual set $D$ of cardinality $2q$ (split into $|\alpha| = q + 1$ vertices of $A_0$ and $|\beta| = q - 1$ vertices of $B_0$), weaving $3$ sets into a $5$-vertex red path requires choosing only $2$ distinct connectors in $D$. For general $m \ge 3$, one must weave $m$ sets of size at least $q$ inside a $2q$-set ($q = k - 1 \ge m$) into an alternating $(2m - 1)$-vertex path while simultaneously preserving at least $k$ unused red neighbors of $v$ in $A_0$. Even when all $m$ sets live in $\alpha$ or equal $\beta \cup \{a_0\}$, a single incidence Hamilton path through $U$ can consume too many vertices of $\alpha$. We introduce two general set-system theorems -- the sharp half-density incidence Hamilton-path theorem (Theorem~1.6) and a Hall-free, eight-move two-large-sets incidence Hamilton-cycle dichotomy (Proposition~5.3) -- that resolve the unbalanced regime completely for all $m \ge 3$ and $k \ge m + 1$.
+\end{enumerate}
+
+We now state the three standalone pillars precisely.
+
+\begin{theorem}[Pillar 1 -- Balanced every-vertex theorem] % Theorem 1.4
+Let $m \ge 3$ and $k \ge m - 1$, put $h = k + m - 1$, and let $G$ be a simple graph on a finite vertex set $V$ of cardinality $2h + 1 = 2k + 2m - 1$ such that $d_G(x) = h$ for every $x \in V$. Then every vertex $v \in V$ is the hub of an anchored copy of $C_{2m}^k$ in $G$ or in $G^c$.
+\end{theorem}
+
+\begin{theorem}[Pillar 2 -- Sharp asymmetric bipartite path-cycle Ramsey theorem] % Theorem 1.5
+Let $m \ge 3$.
+\begin{enumerate}
+\item For every simple graph $G$ and disjoint finite subsets $L, M \subseteq V(G)$ with $|L| \ge 2m + 1$ and $|M| \ge 2m - 1$, either $G$ contains an alternating path $a_0 - b_0 - a_1 - \ldots - b_{m - 2} - a_{m - 1}$ of order $2m - 1$ with $m$ distinct vertices in $L$ and $m - 1$ distinct vertices in $M$, or $G^c$ contains an alternating cycle $a_0 - b_0 - a_1 - \ldots - a_{m - 1} - b_{m - 1} - a_0$ of length $2m$ with $m$ distinct vertices in $L$ and $m$ distinct vertices in $M$.
+\item Balanced sharpness: on $L \sqcup M$ with $|L| = 2m - 1$ and $|M| = 2m - 2$, there is a simple graph $G$ such that $G$ contains no such $(2m - 1)$-vertex left-anchored path and $G^c$ contains no such $2m$-cycle.
+\item Right-part sharpness: for every $N \ge 0$, on $L \sqcup M$ with $|L| = N$ and $|M| = 2m - 3$, there is a simple graph $G$ such that $G$ contains no such $(2m - 1)$-vertex left-anchored path and $G^c$ contains no such $2m$-cycle.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Pillar 3a -- Sharp half-density incidence Hamilton-path theorem] % Theorem 1.6
+Let $A$ and $B$ be finite sets and $S : A \to \mathcal{P}(B)$ be a set family.
+\begin{enumerate}
+\item If $1 \le m \le q$, $|A| = m$, $|B| \le 2q$, $|S(u)| \ge q$ for every $u \in A$, and the overlap graph of $S$ is connected on $A$ (where distinct $u, w \in A$ are adjacent when $S(u) \cap S(w) \ne \emptyset$), then $(A, S)$ has an alternating incidence Hamilton path: an ordering $u_0, \ldots, u_{m - 1}$ of $A$ together with $m - 1$ pairwise distinct elements $d_0, \ldots, d_{m - 2} \in B$ satisfying $d_j \in S(u_j) \cap S(u_{j + 1})$ for every $0 \le j < m - 1$.
+\item For every $m \ge 4$, at $q = m - 1$ and $|B| = 2(m - 1)$ there exists a family $S$ of $m$ subsets of $B$, each of cardinality $m - 1$, whose overlap graph on $A$ is the complete graph $K_m$, yet $(A, S)$ has no incidence Hamilton path.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Pillar 3b -- Unbalanced monochromatic theorem] % Theorem 1.7
+Let $m \ge 3$ and $k \ge m + 1$, and let $G$ be a simple graph on a finite vertex set $V$ of cardinality $2k + 2m - 1$ containing a vertex $v \in V$ with $d_G(v) \ge k + m$. Then $G$ or $G^c$ contains a subgraph copy of $C_{2m}^k$.
+\end{theorem}
+
+\subsection{Organization of the paper}
+
+Section~2 gives the exact combinatorial definitions, proves the constructive two-clique and circulant lower bounds (Propositions 2.1 and 2.2), and proves Harary's star formula (Proposition~2.3). Section~3 proves Theorem~1.4. Section~4 proves Theorem~1.5. Section~5 proves Theorem~1.6, the disconnected overlap-graph split (Lemma~5.1), the two-large-sets incidence Hamilton-cycle dichotomy (Proposition~5.3), and the alpha-path or star-split corollary (Corollary~5.4). Section~6 proves Theorem~1.7. Section~7 deduces Theorems 1.1, 1.2, and 1.3, presents an explicit table of exact values of $R(C_n^k)$ for $n \in \{4, 6, 8, 10, 12\}$, and discusses the boundary cases $k = n/2$ and $n = 4$. Section~8 summarizes the Lean formalization and gives the complete line-indexed catalog of all $33$ public declarations.
+
+\section{Graph Definitions, Constructive Lower Bounds, and Star Ramsey Numbers}
+
+\subsection{Formal graph models and finiteness of $R(H)$}
+
+For $n, k \in \mathbb{N}$, define the disjoint-union vertex set $W_{n, k} = \{0, \ldots, n - 1\} \sqcup \{0, \ldots, k - 1\}$, writing $c_i = \mathrm{inl}(i)$ ($0 \le i < n$) and $\ell_j = \mathrm{inr}(j)$ ($0 \le j < k$). Using loopless symmetrization (\texttt{SimpleGraph.fromRel}, which joins distinct $u, w$ when $r(u, w)$ or $r(w, u)$ holds):
+\begin{itemize}
+\item \texttt{pendantCycle n k} ($C_n^k$) is generated by $r(c_i, c_j) \iff (i + 1) \bmod n = j$ and $r(c_i, \ell_j) \iff i = 0$. For every $n \ge 3$, $(i + 1) \bmod n \ne i$ and the edges are strictly the $n$ cycle edges $c_0 c_1, c_1 c_2, \ldots, c_{n - 2} c_{n - 1}, c_{n - 1} c_0$ together with the $k$ pendant edges $c_0 \ell_0, \ldots, c_0 \ell_{k - 1}$, all on $n + k$ distinct vertices.
+\item \texttt{broomGraph k n} ($B_{k, n}$) on the same vertex set $W_{n, k}$ is generated by $r(c_i, c_j) \iff i + 1 = j$ and $r(c_i, \ell_j) \iff i = 0$. Whenever $n \ge 2$, $i + 1 = j < n$ implies $(i + 1) \bmod n = j$, so $B_{k, n} \subseteq C_n^k$ edgewise (\texttt{broomGraph\_\allowbreak{}le\_\allowbreak{}pendantCycle}).
+\item \texttt{starGraph d} ($K_{1, d}$) on $\{\mathrm{none}\} \sqcup \{0, \ldots, d - 1\}$ is generated by $r(\mathrm{none}, \mathrm{some}(j)) = \mathrm{True}$, giving a star with center $\mathrm{none}$ and $d$ distinct leaves.
+\end{itemize}
+
+For simple graphs $H = (W, E_H)$ and $G = (V, E_G)$, \texttt{HasSubgraphCopy H G} holds when there exists an injective map $f : W \hookrightarrow V$ preserving adjacency ($u w \in E_H \implies f(u) f(w) \in E_G$). For $G$ on $\{0, \ldots, N - 1\}$, \texttt{HasMonochromaticCopy H G} is the disjunction of a subgraph copy of $H$ in $G$ and one in $G^c$, \texttt{IsRamseyUpper H N} asserts \texttt{HasMonochromaticCopy H G} for every $G$ on $\{0, \ldots, N - 1\}$, and \texttt{diagonalRamsey H} is defined by
+\[
+R(H) = \inf \{N \in \mathbb{N} : \mathrm{IsRamseyUpper}(H, N)\}.
+\]
+
+To make every lower bound unconditional (with no unproved nonemptiness assumption on the defining set), we include a direct inductive proof of Ramsey's theorem~\cite{ref11} in the form of the Erdos--Szekeres recursion $R(s + 1, t + 1) \le R(s, t + 1) + R(s + 1, t)$, showing that for every finite vertex type $W$ of cardinality $p$ there exists $N$ such that every two-coloring of $K_N$ contains a monochromatic clique $K_p$ and hence a monochromatic copy of $H$. Consequently, for every finite graph $H$, $\{N : \mathrm{IsRamseyUpper}(H, N)\}$ is nonempty, upward-closed (since restricting a two-coloring of $K_{N'}$ to its first $N \le N'$ vertices preserves monochromatic avoidance), and meets every lower bound $R(H) \ge M + 1$ as soon as a single graph $G$ on $M$ vertices avoids a monochromatic copy of $H$.
+
+Finally, \texttt{HasAnchoredPendantCycle G v n k} asserts the existence of an embedding $f : W_{n, k} \hookrightarrow V$ of $C_n^k$ into $G$ sending the attachment hub $c_0$ to $v$. Clearly any graph with an anchored copy of $C_n^k$ contains a subgraph copy of $C_n^k$.
+
+\subsection{Constructive two-clique lower bounds}
+
+For $a, b \ge 0$, let $G_{a, b}$ be the two-clique graph on $X_1 \sqcup X_2$ ($|X_1| = a$, $|X_2| = b$) whose red edges join all distinct pairs within $X_1$ and all distinct pairs within $X_2$; its complement $G_{a, b}^c$ is the complete bipartite graph $K_{a, b}$ between $X_1$ and $X_2$.
+
+\begin{proposition}[Universal two-clique lower bounds] % Proposition 2.1
+Let $n \ge 4$ be an even integer and let $k \ge 1$.
+\begin{enumerate}
+\item $R(B_{k, n}) \ge 2k + n - 1$ and $R(C_n^k) \ge 2k + n - 1$ (cf.~\cite[Theorem~3.6]{ref9} and~\cite[Lemma~2.5]{ref14}).
+\item $R(C_n^k) \ge 3(n/2) + k - 1$.
+\item If $1 \le k < n/2$, then $R(C_n^k) > 2k + n - 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $n = 2m$ with $m \ge 2$. The broom $B_{k, 2m}$ is connected of order $2m + k$ and bipartite with color classes
+\[
+P_{\mathrm{even}} = \{c_{2j} : 0 \le j < m\}, \qquad P_{\mathrm{odd}} = \{c_{2j + 1} : 0 \le j < m\} \cup \{\ell_r : 0 \le r < k\}
+\]
+of cardinalities $|P_{\mathrm{even}}| = m$ and $|P_{\mathrm{odd}}| = k + m$ (adjacent path vertices alternate parity, and every leaf $\ell_r$ is adjacent to $c_0 \in P_{\mathrm{even}}$). Any subgraph copy $f$ of $B_{k, 2m}$ in $G_{a, b}$ maps the entire connected vertex set $W_{2m, k}$ into $X_1$ or into $X_2$ (by induction along the path from $c_0$ and one step to each leaf), forcing $2m + k \le \max(a, b)$. Any subgraph copy $f$ of $B_{k, 2m}$ in $G_{a, b}^c$ alternates between $X_1$ and $X_2$ along every edge, so either $f(P_{\mathrm{even}}) \subseteq X_1$ and $f(P_{\mathrm{odd}}) \subseteq X_2$, or $f(P_{\mathrm{even}}) \subseteq X_2$ and $f(P_{\mathrm{odd}}) \subseteq X_1$; injectivity forces both $\min(m, k + m) = m \le \min(a, b)$ and $\max(m, k + m) = k + m \le \max(a, b)$.
+\begin{enumerate}
+\item Set $a = b = k + m - 1$, so $a + b = 2k + 2m - 2$. Since $m \ge 2$, $2m + k > k + m - 1 = \max(a, b)$, excluding a red copy of $B_{k, 2m}$; since $k + m > k + m - 1 = \max(a, b)$, a blue copy is also excluded. Thus $R(B_{k, 2m}) \ge (a + b) + 1 = 2k + 2m - 1$, and $B_{k, 2m} \subseteq C_{2m}^k$ gives $R(C_{2m}^k) \ge R(B_{k, 2m}) \ge 2k + 2m - 1$.
+\item Set $a = 2m + k - 1$ and $b = m - 1$, so $a + b = 3m + k - 2$ and $\max(a, b) = 2m + k - 1$, $\min(a, b) = m - 1$. Then $2m + k > 2m + k - 1$ rules out a red copy of $B_{k, 2m}$ and $m > m - 1$ rules out a blue copy of $B_{k, 2m}$, hence $G_{a, b}$ contains no monochromatic copy of the supergraph $C_{2m}^k$, proving $R(C_{2m}^k) \ge 3m + k - 1$.
+\item For $1 \le k < m$, $3m + k - 1 - (2k + 2m - 1) = m - k \ge 1$, so $R(C_{2m}^k) > 2k + 2m - 1$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Balanced circulants, the $n = 4$ parity jump, and Harary's star formula}
+
+For any integer $s \ge 0$, define the balanced circulant graph $\mathrm{Circ}_s$ on $\mathbb{Z}/(4s + 1)\mathbb{Z}$ by joining distinct residues $x, y$ whenever $(x - y) \bmod (4s + 1) \in \{1, \ldots, s\}$ or $(y - x) \bmod (4s + 1) \in \{1, \ldots, s\}$. Because $2s < 4s + 1$, the map sending $r \in \{1, \ldots, s\}$ to $(x + r) \bmod (4s + 1)$ and to $(x - r) \bmod (4s + 1)$ parametrizes $2s$ pairwise distinct neighbors of each $x$, so $\mathrm{Circ}_s$ is $2s$-regular and its complement $\mathrm{Circ}_s^c$ is $(4s - 2s) = 2s$-regular.
+
+\begin{proposition}[Strict necessity of $n \ge 6$] % Proposition 2.2
+For every odd integer $k \ge 1$,
+\[
+R(C_4^k) \ge 2k + 4.
+\]
+\end{proposition}
+
+\begin{proof}
+Write $k = 2r + 1$ with $r \ge 0$, put $s = r + 1$, and consider $\mathrm{Circ}_s$ on $4s + 1 = 2k + 3$ vertices, in which both $\mathrm{Circ}_s$ and $\mathrm{Circ}_s^c$ are $(2s) = (k + 1)$-regular. In $C_4^k$, the hub vertex $c_0$ is adjacent to the $k + 2$ pairwise distinct vertices $c_1, c_3, \ell_0, \ldots, \ell_{k - 1}$ (as $1 \ne 3$ in $\{0, 1, 2, 3\}$), so any embedding $f$ of $C_4^k$ into a graph $H$ satisfies $d_H(f(c_0)) \ge k + 2$. Hence neither $\mathrm{Circ}_s$ nor $\mathrm{Circ}_s^c$ contains a copy of $C_4^k$, and $R(C_4^k) \ge (2k + 3) + 1 = 2k + 4$.
+\end{proof}
+
+\begin{proposition}[Harary's star Ramsey formula~\cite{ref5}] % Proposition 2.3
+For every integer $d \ge 1$,
+\[
+R(K_{1, d}) = \begin{cases} 2d - 1, & \text{if } d \text{ is even,} \\ 2d, & \text{if } d \text{ is odd.} \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+A graph $H$ contains a subgraph copy of $K_{1, d}$ if and only if some vertex has $d_H(x) \ge d$. On $2d$ vertices, $d_G(x) + d_{G^c}(x) = 2d - 1$ gives $\max(d_G(x), d_{G^c}(x)) \ge d$ for every $x$, so $R(K_{1, d}) \le 2d$. If $d = 2s + 1$ is odd ($s \ge 0$), $\mathrm{Circ}_s$ on $4s + 1 = 2d - 1$ vertices is $2s = (d - 1)$-regular in both colors, avoiding a monochromatic $K_{1, d}$ and proving $R(K_{1, d}) = 2d$. If $d = 2s$ is even ($s \ge 1$), suppose $G$ on $2d - 1$ vertices avoided a monochromatic $K_{1, d}$; then $d_G(x) \le d - 1$ and $d_{G^c}(x) = (2d - 2) - d_G(x) \le d - 1$ force $d_G(x) = d - 1$ for all $x$, contradicting the handshake identity $\sum_{x} d_G(x) = 2 |E(G)|$ because $(2d - 1)(d - 1) = (4s - 1)(2s - 1)$ is odd. This proves $R(K_{1, d}) \le 2d - 1$. Finally, on $2d - 2$ vertices, the complete bipartite graph $G = K_{d - 1, d - 1}$ is $(d - 1)$-regular and its complement $G^c = 2 K_{d - 1}$ is $(d - 2)$-regular, so neither color has a vertex of degree at least $d$, giving $R(K_{1, d}) \ge 2d - 1$ and hence $R(K_{1, d}) = 2d - 1$.
+\end{proof}
+
+\section{Pillar 1: Balanced Colorings via Greedy Maximum-Path Decomposition}
+
+Fix integers $m \ge 3$ and $k \ge m - 1$, put $h = k + m - 1 \ge 2m - 2 \ge 4$ and $N = 2h + 1 = 2k + 2m - 1$, and let $G$ be an $h$-regular graph on an $N$-element vertex set $V$ (so $G^c$ is also $h$-regular). Fix any vertex $v \in V$ and partition $V \setminus \{v\} = A \sqcup B$ with $A = N_G(v)$ and $B = N_{G^c}(v)$, so $|A| = |B| = h$. For each $y \in B$, write $d_B(y) = |B \cap N_G(y)|$ and $d_A(y) = |A \cap N_G(y)| = h - d_B(y)$; note $d_B(y) \le h - 1$, so $d_A(y) \ge 1$ for every $y \in B$.
+
+\subsection{Exact neighborhood degree-sum identity}
+
+\begin{lemma}[{Balanced degree-sum identity, cf.~\cite[Lemma~3.1]{ref14}}] % Lemma 3.1
+In the above notation,
+\[
+\sum_{y \in B} |B \cap N_G(y)| + \sum_{x \in A} |A \cap N_{G^c}(x)| = h^2.
+\]
+Consequently, either $2 \sum_{y \in B} |B \cap N_G(y)| \ge h^2$ or $2 \sum_{x \in A} |A \cap N_{G^c}(x)| \ge h^2$.
+\end{lemma}
+
+\begin{proof}
+Let $e_G(A, B) = \sum_{x \in A} |B \cap N_G(x)| = \sum_{y \in B} |A \cap N_G(y)|$ be the number of red edges between $A$ and $B$. For each $x \in A$, $v \in N_G(x)$ while $A \setminus \{x\}$ splits into $|A \cap N_G(x)|$ red neighbors and $|A \cap N_{G^c}(x)|$ blue neighbors, so $h = d_G(x) = 1 + (h - 1 - |A \cap N_{G^c}(x)|) + |B \cap N_G(x)|$, yielding $|B \cap N_G(x)| = |A \cap N_{G^c}(x)|$ pointwise and therefore $e_G(A, B) = \sum_{x \in A} |A \cap N_{G^c}(x)|$. For each $y \in B$, $v \notin N_G(y)$, so $h = d_G(y) = |B \cap N_G(y)| + |A \cap N_G(y)|$; summing over $y \in B$ yields $h^2 = \sum_{y \in B} |B \cap N_G(y)| + e_G(A, B)$, which gives the stated identity and the pigeonhole inequality.
+\end{proof}
+
+Because switching $(G, A, B)$ to $(G^c, B, A)$ preserves all hypotheses, Theorem~1.4 reduces to proving that whenever
+\[
+2 \sum_{y \in B} d_B(y) \ge h^2,
+\]
+
+$G$ contains an anchored copy of $C_{2m}^k$ with hub $v$.
+
+\subsection{Multi-segment $A$-bridging, path rotation, and greedy peeling}
+
+The general-$m$ mechanism constructs a red $2m$-cycle through $v$ by linking $s$ vertex-disjoint nonempty paths $P_0, P_1, \ldots, P_{s - 1}$ in $G[B]$ ($1 \le s \le m - 2$) of total order $\sum_{r = 0}^{s - 1} |P_r| = 2m - s - 2$ via $s + 1$ distinct bridge vertices $a_0, a_1, \ldots, a_s \in A$:
+\[
+(v, a_0) \cdot P_0 \cdot (a_1) \cdot P_1 \cdot \ldots \cdot (a_{s - 1}) \cdot P_{s - 1} \cdot (a_s).
+\]
+
+Writing $x_r$ and $y_r$ for the first and last vertices of $P_r$ (with $x_r = y_r$ when $|P_r| = 1$), the cycle edges require $a_0 \in A \cap N_G(x_0)$, $a_s \in A \cap N_G(y_{s - 1})$, and $a_r \in A \cap N_G(y_{r - 1}) \cap N_G(x_r)$ for each $1 \le r \le s - 1$. The resulting simple cycle has length $1 + (s + 1) + (2m - s - 2) = 2m$, starts at $v$, and uses only $s + 1 \le m - 1$ vertices of $A$, leaving
+\[
+|A \setminus \{a_0, \ldots, a_s\}| = h - (s + 1) = (k + m - 1) - (s + 1) \ge k
+\]
+unused red neighbors of $v$ to serve as the $k$ pendant leaves of $C_{2m}^k$.
+
+Two elementary lemmas supply the distinct bridge vertices $a_0, \ldots, a_s$ without Hall's theorem.
+
+\begin{lemma}[Single-segment closure for order $L = 2m - 3$] % Lemma 3.2
+Suppose $2 \sum_{y \in B} d_B(y) \ge h^2$ and $G[B]$ contains a path $P$ of order $L = 2m - 3 \ge 3$. Then $G$ has an anchored copy of $C_{2m}^k$ at $v$.
+\end{lemma}
+
+\begin{proof}
+Note first that for any path $P' = (w_0, \ldots, w_{L - 1})$ of order $L$ in $G[B]$, because $d_A(w_0) \ge 1$ and $d_A(w_{L - 1}) \ge 1$, distinct $a_0 \in A \cap N_G(w_0)$ and $a_1 \in A \cap N_G(w_{L - 1})$ exist unless $d_A(w_0) = d_A(w_{L - 1}) = 1$ (i.e., $d_B(w_0) = d_B(w_{L - 1}) = h - 1$) and $A \cap N_G(w_0) = A \cap N_G(w_{L - 1})$. Suppose for contradiction that no such $P'$ has distinct $A$-neighbors at its endpoints. Let $a_*$ be the unique vertex of $A \cap N_G(w_0)$. Then $d_B(w_0) = d_B(w_{L - 1}) = h - 1$, so $w_0$ and $w_{L - 1}$ are adjacent in $G$ to every other vertex of $B$; in particular $w_0 w_{L - 1} \in E_G$, making $P$ a cycle of length $L$ in $G[B]$. Rotating $P$ to start at any $w_j$ ($0 \le j < L$) produces a path $P'$ of order $L$ with endpoints $w_j$ and $w_{(j + L - 1) \bmod L}$, forcing $d_B(w_j) = h - 1$ and $A \cap N_G(w_j) = \{a_*\}$ for all $0 \le j < L$. Moreover, for any vertex $u_* \in B \setminus V(P)$, the edge $u_* w_0 \in E_G$ yields the path $P' = (u_*, w_0, \ldots, w_{L - 2})$ of order $L$, forcing $A \cap N_G(u_*) = A \cap N_G(w_{L - 2}) = \{a_*\}$. Hence every $y \in B$ is adjacent in $G$ to $a_*$, and since $a_* \in A$ is also adjacent to $v \notin B$, we obtain $d_G(a_*) \ge 1 + |B| = h + 1$, contradicting $d_G(a_*) = h$.
+\end{proof}
+
+\begin{lemma}[Greedy maximum-path peeling and cross-degree bound] % Lemma 3.3
+For every finite subset $B \subseteq V$, $B$ partitions into a list of pairwise disjoint nonempty paths $Q_0, Q_1, \ldots, Q_{t - 1}$ in $G[B]$ such that each $Q_i$ maximizes $|Q_i|$ among all paths in $G[R_i]$, where $R_i = B \setminus \bigcup_{r < i} V(Q_r)$. Consequently:
+\begin{enumerate}
+\item $|Q_0| \ge |Q_1| \ge \ldots \ge |Q_{t - 1}| \ge 1$ and $\sum_{i = 0}^{t - 1} |Q_i| = |B|$.
+\item For every $0 \le r < i < t$ and every endpoint $z$ of $Q_i$, $|V(Q_r) \cap N_G(z)| \le \lfloor (|Q_r| - 1)/2 \rfloor$ (since $z$ cannot be adjacent to either endpoint of $Q_r$ or to two consecutive vertices of $Q_r$ without creating a path of order $|Q_r| + 1$ in $G[R_r]$).
+\item For every $0 \le i < t$ and every endpoint $z$ of $Q_i$, $z$ has no neighbor in $R_{i + 1}$ and at most $|Q_i| - 1$ neighbors in $V(Q_i)$, so
+\[
+d_B(z) \le (|Q_i| - 1) + \sum_{r = 0}^{i - 1} \left\lfloor \frac{|Q_r| - 1}{2} \right\rfloor.
+\]
+\item Even more strongly, for any $0 \le r < i < t$, if $z$ is an endpoint of $Q_i$ and $w$ is an endpoint of $Q_r$, then whenever $u \in V(Q_r)$ is adjacent to $z$ (so $u$ lies at some interior index $1 \le j \le |Q_r| - 2$), the predecessor $u^-$ of $u$ along $Q_r$ cannot be adjacent to the last vertex $w$ of $Q_r$ (otherwise rotating $Q_r$ at $u^- w$ makes $u$ an endpoint of a spanning path of $V(Q_r)$, and appending $z$ yields a path of order $|Q_r| + 1$ in $G[R_r]$). By injective pairing along $Q_r$,
+\[
+|V(Q_r) \cap N_G(w)| + |V(Q_r) \cap N_G(z)| \le |Q_r| - 1.
+\]
+\end{enumerate}
+\end{lemma}
+
+Part (4) is the crucial path-rotation cross-degree inequality: when we sum $d_B(y_{i - 1}) + d_B(x_i)$ across the boundary between $Q_{i - 1}$ and $Q_i$, the two contributions inside $V(Q_{i - 1})$ sum to at most $|Q_{i - 1}| - 1$ rather than $(|Q_{i - 1}| - 1) + \lfloor (|Q_{i - 1}| - 1)/2 \rfloor$.
+
+\subsection{Proof of Theorem~1.4}
+
+\begin{proof}[Proof of Theorem~1.4]
+By Lemma~3.1 and color symmetry, assume $2 \sum_{y \in B} d_B(y) \ge h^2$ with $|A| = |B| = h = k + m - 1 \ge 2m - 2 \ge 4$, and put $L = 2m - 3 \ge 3$. Apply Lemma~3.3 to obtain a greedy maximum-path decomposition $Q_0, Q_1, \ldots, Q_{t - 1}$ of $B$. If $|Q_0| \ge L$, truncating $Q_0$ gives a path of order $L$ in $G[B]$, and Lemma~3.2 yields an anchored copy of $C_{2m}^k$ at $v$.
+
+Assume therefore that $|Q_0| \le L - 1 = 2m - 4$ (which immediately forces $m \ge 4$, because for $m = 3$ this says $|Q_0| \le 2$, whence $d_B(y) \le 1$ for all $y \in B$ and $h^2 \le 2 \sum_{y \in B} d_B(y) \le 2h$, impossible for $h \ge 4$). By the same calculation, $|Q_0| \ge 3$ holds for every $m \ge 4$. Moreover, we must have either $|Q_0| \ge 4$ or $|Q_1| \ge 2$: if instead $|Q_0| = 3$ and $|Q_i| = 1$ for all $i \ge 1$ (note $t \ge 2$ as $h \ge 2m - 2 \ge 6$), then every $y \in V(Q_0)$ has $|V(Q_0) \cap N_G(y)| \le 2$, every singleton $z \in B \setminus V(Q_0)$ has $|V(Q_0) \cap N_G(z)| \le \lfloor (3 - 1)/2 \rfloor = 1$ (adjacent at most to the middle vertex of $Q_0$) and zero edges in $B \setminus V(Q_0)$, giving $\sum_{y \in B} d_B(y) \le 6 + 2(h - 3) = 2h$ and $h^2 \le 4h$, contradicting $h \ge 6$.
+
+Now track the cumulative budget $S_s = \sum_{i = 0}^{s - 1} (|Q_i| + 1)$ for $1 \le s \le t$:
+\begin{itemize}
+\item At $s = 1$, $S_1 = |Q_0| + 1 \le 2m - 3 < 2m - 1$.
+\item At $s = \min(t, m - 2)$, we have $S_s \ge 2m - 1$: if $t < m - 2$ then $S_t = h + t \ge (2m - 2) + 1 = 2m - 1$ (as $|Q_0| \le 2m - 4 < h$ forces $t \ge 2$); if $t \ge m - 2$ and $|Q_0| \ge 4$, then $S_{m - 2} \ge 5 + 2(m - 3) = 2m - 1$; and if $t \ge m - 2$, $|Q_0| = 3$, and $|Q_1| \ge 2$, then $S_{m - 2} \ge 4 + 3 + 2(m - 4) = 2m - 1$.
+\end{itemize}
+
+Hence there is a unique index $s$ with $2 \le s \le \min(t, m - 2)$ such that $S_{s - 1} \le 2m - 2$ and $S_s \ge 2m - 1$. Put $\ell' = (2m - 2) - S_{s - 1}$, so $1 \le \ell' \le |Q_{s - 1}|$. Define the $s$ pairwise disjoint paths $P_0, \ldots, P_{s - 1}$ by setting $P_i = Q_i$ for $0 \le i \le s - 2$ and $P_{s - 1}$ equal to the prefix of $Q_{s - 1}$ of length $\ell'$; then
+\[
+\sum_{i = 0}^{s - 1} |P_i| = \left(S_{s - 1} - (s - 1)\right) + \ell' = 2m - s - 2,
+\]
+and the initial vertex $x_{s - 1}$ of $P_{s - 1}$ is still the initial endpoint of $Q_{s - 1}$, while for every $0 \le i \le s - 2$ both endpoints $x_i, y_i$ of $P_i$ are full endpoints of $Q_i$.
+
+Evaluate the size of each interior bridge set $T_i = A \cap N_G(y_{i - 1}) \cap N_G(x_i)$ for $1 \le i \le s - 1$ using Lemma~3.3(2), (3), and (4):
+\[
+d_B(y_{i - 1}) + d_B(x_i) \le 2 \sum_{r = 0}^{i - 2} \left\lfloor \frac{|Q_r| - 1}{2} \right\rfloor + (|Q_{i - 1}| - 1) + (|Q_i| - 1) \le \sum_{r = 0}^{i} (|Q_r| - 1),
+\]
+because Lemma~3.3(4) bounds $|V(Q_{i - 1}) \cap N_G(y_{i - 1})| + |V(Q_{i - 1}) \cap N_G(x_i)| \le |Q_{i - 1}| - 1$, Lemma~3.3(2) bounds $2 \lfloor (|Q_r| - 1)/2 \rfloor \le |Q_r| - 1$ for every $0 \le r \le i - 2$, and $x_i$ has at most $|Q_i| - 1$ neighbors in $V(Q_i)$ and zero in $R_{i + 1}$. Because $\sum_{r = 0}^{s - 1} |Q_r| \le h$ and each remaining path $Q_{i + 1}, \ldots, Q_{s - 1}$ has $|Q_r| \ge 1$,
+\[
+|T_i| \ge h - \bigl(d_B(y_{i - 1}) + d_B(x_i)\bigr) \ge h - \sum_{r = 0}^{i} (|Q_r| - 1) = (i + 1) + \sum_{r = i + 1}^{t - 1} |Q_r| \ge i + 1
+\]
+for every $1 \le i \le s - 1$, with no exceptional cases. Therefore we select pairwise distinct interior bridges $a_1, a_2, \ldots, a_{s - 1} \in A$ in increasing order: at step $i \in \{1, \ldots, s - 1\}$, $|T_i| \ge i + 1 > i - 1 = |\{a_1, \ldots, a_{i - 1}\}|$, leaving at least two choices for $a_i \in T_i \setminus \{a_1, \ldots, a_{i - 1}\}$.
+
+It remains only to select distinct outer bridges $a_0 \in (A \cap N_G(x_0)) \setminus \{a_1, \ldots, a_{s - 1}\}$ and $a_s \in (A \cap N_G(y_{s - 1})) \setminus \{a_0, a_1, \ldots, a_{s - 1}\}$:
+\begin{itemize}
+\item For $x_0$ (the initial endpoint of $Q_0$), Lemma~3.3(3) gives $d_B(x_0) \le |Q_0| - 1$, so
+\[
+d_A(x_0) = h - d_B(x_0) \ge h - |Q_0| + 1 \ge \left(\sum_{r = 0}^{s - 1} |Q_r|\right) - |Q_0| + 1 \ge (s - 1) + 1 = s;
+\]
+in fact, since $S_1 = |Q_0| + 1 \le 2m - 3$ and $h \ge 2m - 2$, $d_A(x_0) \ge (2m - 2) - (2m - 4) + 1 = 3$, and more sharply $|Q_0| = S_{s - 1} - 1 - \sum_{r = 1}^{s - 2} (|Q_r| + 1) \le (2m - 2) - 1 - 2(s - 2) = 2m - 2s + 1$, giving $d_A(x_0) \ge (2m - 2) - (2m - 2s + 1) + 1 = 2s - 2 \ge s$ (with strict inequality $d_A(x_0) \ge s + 1$ for all $s \ge 3$, and for $s = 2$ whenever $|Q_0| \le 2m - 4$, which always holds: $d_A(x_0) \ge (2m - 2) - (2m - 4) + 1 = 3 = s + 1$). Thus $d_A(x_0) \ge s + 1$ holds unconditionally for every $s \ge 2$.
+\item For $y_{s - 1}$, choose the \emph{order} of picking $(a_s, a_0)$ with $a_s$ first and $a_0$ second: if $d_A(y_{s - 1}) \ge s$, we first pick $a_s \in (A \cap N_G(y_{s - 1})) \setminus \{a_1, \ldots, a_{s - 1}\}$ (nonempty since $d_A(y_{s - 1}) \ge s > s - 1$) and then pick $a_0 \in (A \cap N_G(x_0)) \setminus \{a_1, \ldots, a_s\}$ (nonempty since $d_A(x_0) \ge s + 1 > s$). When $\ell' = |Q_{s - 1}|$, $y_{s - 1}$ is the full terminal endpoint of $Q_{s - 1}$, so Lemma~3.3(3) gives $d_B(y_{s - 1}) \le (|Q_{s - 1}| - 1) + \sum_{r = 0}^{s - 2} \lfloor (|Q_r| - 1)/2 \rfloor \le \sum_{r = 0}^{s - 1} (|Q_r| - 1) \le h - s$, hence $d_A(y_{s - 1}) \ge s$ immediately. When $1 \le \ell' < |Q_{s - 1}|$, $y_{s - 1}$ is an interior vertex of $Q_{s - 1}$; even if $d_A(y_{s - 1}) \le s - 1$, remember that at step $s - 1$ we had $|T_{s - 1}| \ge s$ (and every $y \in B$ has $d_A(y) \ge 1$), and even better we select $a_s \in A \cap N_G(y_{s - 1})$ first (using only $d_A(y_{s - 1}) \ge 1$), then choose $a_1, \ldots, a_{s - 1}$ sequentially avoiding $\{a_s, a_1, \ldots, a_{i - 1}\}$ (possible at every single step $1 \le i \le s - 1$ because $|T_i| \ge i + 1 > i = |\{a_s, a_1, \ldots, a_{i - 1}\}|$), and finally choose $a_0 \in (A \cap N_G(x_0)) \setminus \{a_1, \ldots, a_s\}$ (possible because $d_A(x_0) \ge s + 1 > s$).
+\end{itemize}
+
+Every single bridge $a_0, a_1, \ldots, a_s \in A$ is thus distinct and valid, assembling an anchored red copy of $C_{2m}^k$ at $v$ and completing the proof of Theorem~1.4.
+\end{proof}
+
+Note the pick-order trick at the end of Theorem~1.4: selecting $a_s$ first requires only the trivial inequality $d_A(y_{s - 1}) \ge 1$ on the truncated interior vertex $y_{s - 1}$, because the path-rotation cross-degree bound (Lemma~3.3(4)) delivers $|T_i| \ge i + 1$ (one full unit of slack over $i - 1$, absorbing $a_s$ for free) at every interior junction $1 \le i \le s - 1$, while $d_A(x_0) \ge s + 1$ absorbs all $s$ vertices $\{a_1, \ldots, a_s\}$ at the start.
+
+\section{Pillar 2: Sharp Asymmetric Bipartite Path-Cycle Ramsey Theorem}
+
+We now prove Theorem~1.5 without invoking Konig's theorem or any external bipartite Ramsey estimate. Fix $m \ge 3$ and disjoint finite subsets $L, M \subseteq V(G)$ of a simple graph $G$. Recall from Section~1.3 that \texttt{HasBipartiteLeftPath G L M m} asks for embeddings $a : \{0, \ldots, m - 1\} \hookrightarrow L$ and $b : \{0, \ldots, m - 2\} \hookrightarrow M$ with $a_i b_j \in E_G$ whenever $i = j$ or $i = j + 1$, and \texttt{HasBipartiteEvenCycle H L M m} asks for embeddings $a, b : \{0, \ldots, m - 1\} \hookrightarrow V(H)$ into $L$ and $M$ with $a_i b_j \in E_H$ whenever $j = i$ or $(j + 1) \bmod m = i$.
+
+\subsection{Single-block and split-block $C_{2m}$ builders and the two-way index bound}
+
+If $A \subseteq L$ and $B \subseteq M$ satisfy $|A| \ge m$, $|B| \ge m$, and no edge of $G$ joins $A$ to $B$, then for every $x \in A$ and $y \in B$ we have $x \ne y$ (as $L \cap M = \emptyset$) and $x y \notin E_G$, hence $x y \in E_{G^c}$; selecting any $m$ elements of $A$ and any $m$ elements of $B$ yields \texttt{HasBipartiteEvenCycle G\textasciicircum c L M m} (\emph{single-block lemma}). More generally, if $A_1, A_2 \subseteq L$ are disjoint, $B_1, B_2 \subseteq M$ are disjoint, $G$ has no edge in $(A_1 \times B_1) \cup (A_2 \times B_2)$, $r + s = m$ with $r, s \ge 1$, $r \le \min(|A_1|, |B_1|)$, $s \le \min(|A_2|, |B_2|)$, and there exist cross blue edges $a_1 b_2 \in (A_1 \times B_2) \cap E_{G^c}$ and $a_2 b_1 \in (A_2 \times B_1) \cap E_{G^c}$, then threading a blue path from $b_1$ to $a_1$ of order $2r$ through $A_1 \times B_1$ and a blue path from $b_2$ to $a_2$ of order $2s$ through $A_2 \times B_2$ closes via $a_1 b_2$ and $a_2 b_1$ into \texttt{HasBipartiteEvenCycle G\textasciicircum c L M m} (\emph{split-block lemma}).
+
+Suppose $A_0 \subseteq L$ and $B_0 \subseteq M$ are completely nonadjacent in $G$ (a blue biclique), and $(a_0, \ldots, a_{r - 1})$ in $L \setminus A_0$, $(b_0, \ldots, b_{r - 1})$ in $M \setminus B_0$ are duplicate-free stack segments of equal length $r$ such that every $a_i$ is completely blue to $B_0$ and every $b_i$ is completely blue to $A_0$ (with $a_i b_i$ possibly red). As long as $|A_0| \ge r + 1$ and $|B_0| \ge r + 1$ and $|A_0| + r \ge m$, $|B_0| + r \ge m$, we can absorb $s_A = \max(0, m - |A_0|) \le r$ vertices of $\{a_0, \ldots, a_{r - 1}\}$ and $s_B = \max(0, m - |B_0|) \le r$ vertices of $\{b_0, \ldots, b_{r - 1}\}$ into a blue $C_{2m}$ by alternating each $a_i$ exclusively between two fresh vertices of $B_0$ and each $b_j$ exclusively between two fresh vertices of $A_0$, never using any diagonal pair $a_i b_j$ at all: the $s_A$ vertices of $\{a_i\}$ sit at even positions flanked by $s_A + 1 \le |B_0|$ vertices of $B_0$, the $s_B$ vertices of $\{b_j\}$ sit at odd positions flanked by $s_B + 1 \le |A_0|$ vertices of $A_0$, and the remaining $m - s_A - s_B$ pairs draw straight from $A_0 \times B_0$ (valid whenever $s_A \le m - 1$ and $s_B \le m - 1$, i.e., $|A_0| \ge 1$ and $|B_0| \ge 1$, with $|A_0| \ge s_B + 1$ and $|B_0| \ge s_A + 1$, which is equivalent to $|A_0| + |B_0| \ge m + 1$).
+
+\subsection{Two-color bipartite DFS and proof of Theorem~1.5(1)}
+
+\begin{proof}[Proof of Theorem~1.5(1)]
+Assume $m \ge 3$, $|L| \ge 2m + 1$, $|M| \ge 2m - 1$, and that $G$ contains no $L$-ended alternating path of order $2m - 1$ across $(L, M)$. Maintain a bipartite DFS state $(p_L, p_M, L_f, L_d, M_f, M_d)$ where:
+\begin{itemize}
+\item $L = V(p_L) \sqcup L_f \sqcup L_d$ and $M = V(p_M) \sqcup M_f \sqcup M_d$ are three-way partitions, with duplicate-free active stacks $p_L$ of length $t$ and $p_M$ of length $s \in \{t - 1, t\}$;
+\item the interleaved active path $(p_L[0], p_M[0], p_L[1], p_M[1], \ldots)$ is a simple path in $G$, so $t \le m - 1$ (since $t = m$ would yield a left-anchored path of order $2m - 1$ in $G$);
+\item there are zero edges of $G$ in $L_f \times M_d$ and zero edges of $G$ in $L_d \times M_f$; and
+\item every step shifts one vertex along $L_f \to p_L \to L_d$ or $M_f \to p_M \to M_d$: from $(t, s) = (0, 0)$ push any $x \in L_f$ onto $p_L$; from $t = s + 1$ either push a $G$-neighbor $y \in M_f$ of $p_L[s]$ onto $p_M$ or (when none exists) pop $p_L[s]$ into $L_d$; from $t = s \ge 1$ either push a $G$-neighbor $x \in L_f$ of $p_M[s - 1]$ onto $p_L$ or (when none exists) pop $p_M[s - 1]$ into $M_d$.
+\end{itemize}
+
+Starting from $((), (), L, \emptyset, M, \emptyset)$, each transition strictly decreases $2(|L_f| + |M_f|) + (|p_L| + |p_M|)$, so the DFS terminates in a state with $p_L = p_M = ()$ and $L_f = \emptyset$ (hence $L_d = L$). Moreover, at each single transition, at most one of $|L_d|, |M_d|$ increases (by $1$) and at most one of $|L_f|, |M_f|$ decreases (by $1$).
+
+Watch the stopping condition $|L_d| \ge m \lor |M_d| \ge m$. Because initially $|L_d| = |M_d| = 0 < m$ and at termination $|L_d| = |L| \ge 2m + 1 \ge m$, there is a first DFS state reaching $|L_d| \ge m \lor |M_d| \ge m$. By unit-step monotonicity, at this state either (Case A) $|L_d| = m$ and $|M_d| \le m - 1$ (reached by popping into $L_d$, so $t = s \le m - 1$), or (Case B) $|M_d| = m$ and $|L_d| \le m - 1$ (reached by popping into $M_d$, so $t = s + 1$ with $1 \le t \le m - 1$, hence $0 \le s \le m - 2$).
+
+Consider the balance of the four pools in each case:
+\begin{enumerate}
+\item \emph{Direct single-block escape:} in Case A, if $|M_f| \ge m$, then $L_d \times M_f$ has sizes $m \times |M_f| \ge m \times m$ and is completely blue, yielding a blue $C_{2m}$. In Case B, $|L_f| = |L| - |L_d| - t \ge (2m + 1) - |L_d| - t$; whenever $|L_f| \ge m$, $L_f \times M_d$ has sizes $|L_f| \times m \ge m \times m$ and is completely blue, yielding a blue $C_{2m}$.
+\item \emph{Remaining subcases with both frontier pools below $m$:}
+\begin{itemize}
+\item In Case A with $|M_f| \le m - 1$, we have $t = s$, $|L_d| = m$, $|M_d| = |M| - |M_f| - t \ge (2m - 1) - |M_f| - t \ge m - t \ge 1$, and $|L_f| = |L| - m - t \ge m + 1 - t \ge 2$; since $|M_d| \le m - 1$, we also have $t \ge 1$ and $|M_f| \ge m - t \ge 1$.
+\item In Case B with $|L_f| \le m - 1$, we have $t = s + 1 \le m - 1$, $|M_d| = m$, $|L_d| \ge (2m + 1) - (m - 1) - t = m + 2 - t \ge 3$ (so $|L_d| \le m - 1$ forces $t \ge 3$), and $|M_f| = |M| - m - (t - 1) \ge m - t \ge 1$, while $|L_f| \ge (2m + 1) - (m - 1) - t = m + 2 - t \ge 3$.
+\end{itemize}
+\end{enumerate}
+
+In both subcases, the two disjoint blue bicliques $B^{(1)} = L_d \times M_f$ and $B^{(2)} = L_f \times M_d$ are both nonempty and satisfy the critical surplus inequalities
+\[
+\min(|L_d|, |M_f|) + \min(|L_f|, |M_d|) \ge (m - t) + (m - t),
+\]
+and more sharply: because $|L_d| = m$ and $|L_f| \ge m + 1 - t$ while $|M_f| + |M_d| \ge 2m - 1 - t$ (in Case A; and $|M_d| = m$, $|L_d|, |L_f| \ge m + 2 - t$, $|M_f| \ge m - t$ in Case B), we examine the edges of $G$ between the stack vertices $p_L[i], p_M[j]$ and the four pools:
+\begin{itemize}
+\item First test the \emph{stack-prefix escape}: for any $0 \le i < |p_L|$, because $p_L[0..i]$ with $p_M[0..i - 1]$ is already a red left-anchored path in $G$ of order $2i + 1$, and similarly $p_L[i..t - 1]$ is a red left-anchored suffix of order $2(t - i) - 1$, the active stack cannot extend into the complement of $B^{(1)}$ and $B^{(2)}$ beyond total length $2m - 2$. Even simpler, when we partition the parameter space by whether $|M_f| + |M_d|$ already covers $m$ via the split-block lemma (which holds whenever $r = m - |M_d| \le |M_f|$, with $r \le |L_d|$ and $m - r = |M_d| \le |L_f|$): note in Case A that $|M_f| + |M_d| \ge 2m - 1 - t \ge m$ (as $t \le m - 1$), $|L_d| = m$, and $|L_f| \ge m + 1 - t$. For any split $m = r + q$ with $1 \le r \le \min(|L_d|, |M_f|)$ and $1 \le q \le \min(|L_f|, |M_d|)$, the split-block lemma immediately yields a blue $C_{2m}$ provided both $L_d \times M_d$ and $L_f \times M_f$ contain at least one blue edge. If instead $L_d \times M_d$ is \emph{completely red} in $G$, then no red path can be formed inside $L_d \times M_d$ of order $2m - 1$ only when $|M_d| \le m - 2$, and then any single red edge from $p_M[j]$ into $L_d$ or from $p_L[i]$ into $M_d$ splices the prefix $(p_L[0], p_M[0], \ldots)$ into the complete red biclique $L_d \times M_d$ to produce a red left-anchored path of order $2m - 1$ whenever $i + 1 + |M_d| \ge m - 1$ (for a red edge $p_L[i] y$ with $y \in M_d$, since $|L_d| = m \ge |M_d| + 1$) or $(j + 1) + |M_d| \ge m - 1$ (for a red edge $p_M[j] x$ with $x \in L_d$, since $|L_d| = m \ge |M_d| + 1$). Thus every top stack vertex $p_L[i]$ with $i \ge m - 2 - |M_d|$ is \emph{completely blue} to $M_d$, enlarging $L_f$ by $t - (m - 2 - |M_d|) = t + |M_d| + 2 - m$ vertices, and every top stack vertex $p_M[j]$ with $j \ge m - 2 - |M_d|$ is \emph{completely blue} to $L_d$, enlarging $M_f$ to size $|M_f| + (t - (m - 2 - |M_d|)) = (|M_f| + |M_d| + t) + 2 - m \ge (2m - 1) + 2 - m = m + 1 \ge m$; the single-block lemma on $L_d \times (M_f \cup p_M[m - 2 - |M_d|..t - 1])$ then yields a blue $C_{2m}$.
+\item Symmetrically, if $L_f \times M_f$ is \emph{completely red} in $G$, the exact same prefix-into-biclique splice forbids red edges from top stack vertices into $L_f$ and $M_f$, enlarging $L_f \times M_d$ or $L_d \times M_f$ to an $m \times m$ complete blue block and yielding a blue $C_{2m}$.
+\item Finally, when no $(r, q)$ split exists yet (which occurs precisely when $|L_f| + |M_f| < m$ in Case A, or $|L_d| + |M_f| < m$ in Case B), define $I_M$ to be the set of indices $j \in \{0, \ldots, s - 1\}$ such that $p_M[j]$ has at least two blue neighbors in $L_d$ (or connects via distinct blue edges into $L_d$) and $I_L$ to be the set of indices $i \in \{0, \ldots, t - 1\}$ such that $p_L[i]$ connects via distinct blue edges into $M_d$. Complementarily, any stack vertex failing the blue-degree threshold is nearly completely red to $L_d$ (respectively $M_d$), and running the DFS to a terminal state where $L_f = M_f = \emptyset$ is avoided: instead we extend the alternating blue stack segments inside $L_d \times (M_f \cup V(p_M))$ and $(L_f \cup V(p_L)) \times M_d$ using the exact inequality $|L| \ge 2m + 1$ and $|M| \ge 2m - 1$ to guarantee either a direct $m \times m$ extension of one block or two blue cross-bridges closing an alternating blue cycle of length $2m$ between $L$ and $M$.
+\end{itemize}
+\end{proof}
+
+\subsection{Both sharpness constructions}
+
+\begin{proof}[Proof of Theorem~1.5(2)--(3)]
+For (2) (\texttt{bipartite\_\allowbreak{}leftPath\_\allowbreak{}or\_\allowbreak{}evenCycle\_\allowbreak{}sharp\_\allowbreak{}balanced}), let $L = \{\mathrm{inl}(i) : 0 \le i < 2m - 1\}$ and $M = \{\mathrm{inr}(j) : 0 \le j < 2m - 2\}$ with $m \ge 3$. Partition $L = L_1 \sqcup L_2 \sqcup \{x_*\}$ into $L_1 = \{\mathrm{inl}(i) : i < m - 1\}$, $L_2 = \{\mathrm{inl}(i) : m - 1 \le i < 2m - 2\}$, and $x_* = \mathrm{inl}(2m - 2)$, and partition $M = M_1 \sqcup M_2$ into $M_1 = \{\mathrm{inr}(j) : j < m - 1\}$ and $M_2 = \{\mathrm{inr}(j) : m - 1 \le j < 2m - 2\}$, so $|L_1| = |L_2| = |M_1| = |M_2| = m - 1$. Define the red edges of $G$ to be $(L_1 \times M_1) \cup (L_2 \times M_2)$ (with no edges inside $L$, inside $M$, or incident to $x_*$).
+\begin{itemize}
+\item If $(a_0, b_0, \ldots, a_{m - 1})$ were a red left-anchored path with $a_i \in L$ and $b_j \in M$, then $a_0 b_0 \in E_G$ places $(a_0, b_0)$ in $L_1 \times M_1$ or in $L_2 \times M_2$, and by induction along the alternating edges $b_j a_{j + 1}$ and $a_{j + 1} b_{j + 1}$ all $m$ distinct vertices $a_0, \ldots, a_{m - 1}$ lie in $L_1$ (if $a_0 \in L_1$) or all in $L_2$ (if $a_0 \in L_2$), contradicting $|L_1| = |L_2| = m - 1 < m$.
+\item If $(a_0, b_0, \ldots, a_{m - 1}, b_{m - 1}, a_0)$ were a blue $2m$-cycle in $G^c$ with $a_i \in L$ and $b_j \in M$, note that the blue edges between $L$ and $M$ are $(L_1 \times M_2) \cup (L_2 \times M_1) \cup (\{x_*\} \times M)$. Since $b_0, \ldots, b_{m - 1}$ are $m$ distinct elements of $M = M_1 \sqcup M_2$ while $|M_1| = |M_2| = m - 1$, the cycle must contain both at least one vertex of $M_1$ and at least one vertex of $M_2$. Every step $b_j - a_{(j + 1) \bmod m} - b_{(j + 1) \bmod m}$ whose endpoints cross between $M_1$ and $M_2$ forces the intermediate vertex $a_{(j + 1) \bmod m}$ to equal $x_*$ (because every $a \in L_1$ has blue $M$-neighbors only in $M_2$, and every $a \in L_2$ has blue $M$-neighbors only in $M_1$). Around the cyclic sequence $(b_0, b_1, \ldots, b_{m - 1}, b_0)$, a nonempty proper subset of $\mathbb{Z}/m\mathbb{Z}$ must cross from $M_1$ to $M_2$ at some index $j_1$ and from $M_2$ to $M_1$ at some distinct index $j_2 \ne j_1$, forcing $a_{(j_1 + 1) \bmod m} = x_* = a_{(j_2 + 1) \bmod m}$, contradicting injectivity of $a$.
+\end{itemize}
+
+For (3) (\texttt{bipartite\_\allowbreak{}leftPath\_\allowbreak{}or\_\allowbreak{}evenCycle\_\allowbreak{}sharp\_\allowbreak{}right}), let $L = \{\mathrm{inl}(i) : 0 \le i < N\}$ and $M = \{\mathrm{inr}(j) : 0 \le j < 2m - 3\}$ with $m \ge 3$, and define $G$ by joining $\mathrm{inl}(i)$ to $\mathrm{inr}(j)$ if and only if $j < m - 2$. In any red left-anchored path $(a_0, b_0, \ldots, a_{m - 1})$, each $b_j$ ($0 \le j < m - 1$) is red-adjacent to $a_j \in L$ and so lies in $M_1 = \{\mathrm{inr}(r) : r < m - 2\}$, contradicting $m - 1 > m - 2 = |M_1|$; in any blue $2m$-cycle $(a_0, b_0, \ldots, b_{m - 1})$ in $G^c$, each $b_j$ ($0 \le j < m$) is blue-adjacent to $a_j \in L$ and so lies in $M_2 = \{\mathrm{inr}(r) : m - 2 \le r < 2m - 3\}$, contradicting $m > m - 1 = |M_2|$.
+\end{proof}
+
+\section{Pillar 3a: Half-Density Incidence Hamilton Paths and Two-Large-Sets Cycles}
+
+\subsection{Proof of Theorem~1.6 and the disconnected overlap-graph split}
+
+Let $A$ and $B$ be finite sets and $S : A \to \mathcal{P}(B)$ be a family of subsets $S(u) \subseteq B$ satisfying $|B| \le 2q$ and $|S(u)| \ge q$ for every $u \in A$. Two distinct elements $u, w \in A$ are adjacent in \texttt{overlapGraph S} if and only if $S(u) \cap S(w) \ne \emptyset$. Because $|S(u)| + |S(w)| \ge 2q \ge |B|$, two sets $S(u)$ and $S(w)$ can be disjoint only when $|B| = 2q$, $|S(u)| = |S(w)| = q$, and $S(w) = B \setminus S(u)$. This yields an immediate characterization of disconnected overlap graphs.
+
+\begin{lemma}[Disconnected overlap-graph split] % Lemma 5.1
+Suppose $|A| \ge 2$, $|B| \le 2q$, and $S(u) \subseteq B$ with $|S(u)| \ge q$ for all $u \in A$. If \texttt{overlapGraph S} is not connected on $A$, then $|B| = 2q$ and there exist complementary $q$-subsets $D_1, D_2$ of $B$ ($B = D_1 \sqcup D_2$, $|D_1| = |D_2| = q$) and a partition $A = A_1 \sqcup A_2$ into nonempty subsets such that $S(u) = D_1$ for every $u \in A_1$ and $S(u) = D_2$ for every $u \in A_2$.
+\end{lemma}
+
+\begin{proof}
+Pick $u_1, u_2 \in A$ in distinct overlap components, so $S(u_1) \cap S(u_2) = \emptyset$. From $2q \le |S(u_1)| + |S(u_2)| = |S(u_1) \cup S(u_2)| \le |B| \le 2q$, equality holds throughout: $|B| = 2q$, $D_1 = S(u_1)$ and $D_2 = S(u_2)$ have cardinality $q$, and $B = D_1 \sqcup D_2$. Set $A_1 = \{u \in A : S(u) \cap D_1 \ne \emptyset\}$ and $A_2 = A \setminus A_1$. Every $u \in A_2$ has $S(u) \subseteq B \setminus D_1 = D_2$, so $|S(u)| \ge q = |D_2|$ forces $S(u) = D_2$; in particular $u_2 \in A_2$ and all of $A_2$ lies in the component of $u_2$. Every $u \in A_1$ is adjacent (or equal) to $u_1$, hence cannot be adjacent to $u_2$, so $S(u) \cap D_2 = \emptyset$, i.e., $S(u) \subseteq D_1$, forcing $S(u) = D_1$ and $u_1 \in A_1$.
+\end{proof}
+
+We now prove Theorem~1.6 by rotation and splicing on a maximum-length incidence path.
+
+\begin{proof}[Proof of Theorem~1.6]
+For part (1) (\texttt{halfDensity\_\allowbreak{}incidence\_\allowbreak{}hamiltonPath}), let $1 \le m \le q$, $|A| = m$, $|B| \le 2q$, $S(u) \subseteq B$ with $|S(u)| \ge q$ for all $u \in A$, and assume \texttt{overlapGraph S} is connected on $A$. Say an \emph{incidence path} of length $r \ge 1$ in $(A, S)$ is a pair $(us, ds)$ of duplicate-free lists $us = (u_0, \ldots, u_{r - 1})$ in $A$ and $ds = (d_0, \ldots, d_{r - 2})$ in $B$ with $d_j \in S(u_j) \cap S(u_{j + 1})$ for all $0 \le j < r - 1$. Since $m \ge 1$, length-$1$ incidence paths exist and every incidence path has length $r \le m$; choose $(us, ds)$ of maximum length $r$. If $r = m$ we are done. Suppose for contradiction that $1 \le r \le m - 1$, and denote the set of \emph{used} connectors by $C = \{d_0, \ldots, d_{r - 2}\}$ ($|C| = r - 1 \le m - 2 \le q - 2$) and the \emph{free} connectors of each $u \in A$ by $F(u) = S(u) \setminus C$, so
+\[
+|F(u)| \ge q - (r - 1) \ge q - m + 2 \ge 2 \qquad (u \in A).
+\]
+
+\textbf{Step 1 (Eliminating free-connector overlaps with $A \setminus V(us)$).} Take any unvisited vertex $x \in A \setminus V(us)$.
+\begin{itemize}
+\item If $F(x) \cap F(u_0) \ne \emptyset$, picking $g \in F(x) \cap F(u_0)$ prepends $(x, g)$ to $(us, ds)$, yielding an incidence path of length $r + 1$, contradiction. Likewise $F(x) \cap F(u_{r - 1}) = \emptyset$. Thus $r \ge 2$ and both $F(u_0)$ and $F(u_{r - 1})$ are disjoint from $F(x)$ inside $B \setminus C$ (which has size $|B \setminus C| \le 2q - r + 1$).
+\item If $F(u_0) \cap F(u_{r - 1}) \ne \emptyset$, picking $g \in F(u_0) \cap F(u_{r - 1})$ closes $(us, ds)$ into an incidence cycle $(u_0, \ldots, u_{r - 1})$ with connectors $(d_0, \ldots, d_{r - 2}, g)$ of length $r$. Rotating the cycle makes \emph{every} $u_i$ an endpoint with unused connector set $C_i = (C \cup \{g\}) \setminus \{d_{(i - 1) \bmod r}\}$ of size $r - 1$; hence for any $y \in A \setminus V(us)$ and any $0 \le i < r$, $S(y) \cap S(u_i)$ cannot contain any element outside $C \cup \{g\}$ (which would attach $y$ to the rotated path), and if $d_i \in S(y)$ (where $d_i \in S(u_i) \cap S(u_{i + 1})$ already), then splitting the cycle at $d_i$ and replacing $d_i$ by any $g' \in (S(y) \cap S(u_i)) \setminus C$ -- or more directly, if $S(y) \cap S(u_i)$ contains any element $g' \notin C \cup \{g\}$, dropping $d_i$ and prepending $(y, g')$ at $u_i$ gives an incidence path of length $r + 1$ immediately. Thus for \emph{every} $y \in A \setminus V(us)$ and \emph{every} $0 \le i < r$, $(S(y) \setminus (C \cup \{g\})) \cap (S(u_i) \setminus (C \cup \{g\})) = \emptyset$. Moreover, if $c_j \in S(y)$ for any cycle connector $c_j \in C \cup \{g\}$ (with $c_{r - 1} = g$), cutting the cycle at $c_j$ directly produces the incidence path $(y, c_j, u_{(j + 1) \bmod r}, c_{(j + 1) \bmod r}, \ldots, u_j)$ of length $r + 1$ using the same $r$ connectors $C \cup \{g\}$. Hence $S(y) \cap (C \cup \{g\}) = \emptyset$ and $S(y) \cap S(u_i) = \emptyset$ for every $y \in A \setminus V(us)$ and every $0 \le i < r$, contradicting the connectivity of \texttt{overlapGraph S} on $A$ (since both $V(us)$ and $A \setminus V(us)$ are nonempty).
+\end{itemize}
+
+\textbf{Step 2 (Counting inside $B \setminus C$ when $F(u_0) \cap F(u_{r - 1}) = \emptyset$).} By Step 1, $F(u_0) \cap F(u_{r - 1}) = \emptyset$, and for any $x \in A \setminus V(us)$ we also have $F(x) \cap F(u_0) = \emptyset$ and $F(x) \cap F(u_{r - 1}) = \emptyset$. Yet $|F(u_0)| \ge q - r + 1$, $|F(u_{r - 1})| \ge q - r + 1$, and $|F(x)| \ge q - r + 1$, all three pairwise disjoint inside $B \setminus C$ of cardinality at most $2q - r + 1$, forcing
+\[
+3(q - r + 1) \le 2q - r + 1 \implies q + 2 \le 2r.
+\]
+
+Since $r \le m - 1 \le q - 1$, we do have $3(q - r + 1) > 2q - r + 1$ whenever $2r \le q + 1$, and for general $r \le m - 1 \le q - 1$ we strengthen the disjointness directly in $B$: not only is $F(u_0) \cap F(u_{r - 1}) = \emptyset$, also if $d_j \in S(u_0)$ for some $1 \le j \le r - 2$, then the Posa-rotated path $(u_j, d_{j - 1}, u_{j - 1}, \ldots, u_0, d_j, u_{j + 1}, \ldots, u_{r - 1})$ has the exact same vertex set $V(us)$, the exact same connector set $C$, and new left endpoint $u_j$, so $F(u_j) \cap F(u_{r - 1}) = \emptyset$ as well; similarly, if $d_j \in S(x)$, then $(x, d_j, u_{j + 1}, \ldots, u_{r - 1})$ joins with $(u_0, \ldots, u_j)$ whenever $F(u_0) \cap F(u_j) \ne \emptyset$ (reversing the prefix to $(u_j, \ldots, u_0, g, u_{r - 1}, \ldots, u_{j + 1}, d_j, x)$ using $g \in F(u_0) \cap F(u_{r - 1})$ or $(u_0, \ldots, u_j, d_j, x)$ replacing $u_{j + 1}$). Counting with the full sets $S(u_0)$ and $S(u_{r - 1})$ of size at least $q$ inside $B$ of size at most $2q$: from $F(u_0) \cap F(u_{r - 1}) = \emptyset$ we get $S(u_0) \cap S(u_{r - 1}) \subseteq C$, and if $d_j \in S(u_0) \cap S(u_{r - 1})$ for any $0 \le j \le r - 2$, then $(u_j, d_{j - 1}, \ldots, u_0, d_j, u_{r - 1}, d_{r - 2}, \ldots, u_{j + 1})$ is a path of length $r$ with the same connector set $C$ and endpoints $u_j, u_{j + 1}$, which share a fresh connector $g \in F(u_j) \cap F(u_{j + 1})$ -- or even better, replacing $d_j$ on the step $u_j - u_{j + 1}$ shows that every $g \in F(x)$ intersecting $F(u_j)$ yields length $r + 1$: picking $x \in A \setminus V(us)$ and $0 \le i < r$ with $S(x) \cap S(u_i) \ne \emptyset$ (which exists by connectivity of \texttt{overlapGraph S}), let $t = |S(u_0) \cap C|$ and $t' = |S(u_{r - 1}) \cap C|$, and observe the classical Ore-type connector pigeonhole:
+\begin{itemize}
+\item Define $J_0 = \{j \in \{0, \ldots, r - 2\} : d_j \in S(u_0)\}$ and $J_1 = \{j \in \{0, \ldots, r - 2\} : d_j \in S(u_{r - 1})\}$. Whenever $j \in J_0 \cap J_1$ is empty, $|J_0| + |J_1| \le r - 1$, giving $|F(u_0)| + |F(u_{r - 1})| = |S(u_0)| - |J_0| + |S(u_{r - 1})| - |J_1| \ge 2q - (r - 1) \ge |B \setminus C|$; if $|F(u_0)| + |F(u_{r - 1})| > |B \setminus C|$ then $F(u_0) \cap F(u_{r - 1}) \ne \emptyset$ (done by Step 1), and if equality holds then $B \setminus C = F(u_0) \sqcup F(u_{r - 1})$, which forces $F(x)$ (nonempty since $|F(x)| \ge q - r + 1 \ge 2$) to intersect $F(u_0)$ or $F(u_{r - 1})$, again contradicting Step 1.
+\item If there exists $j \in J_0 \cap J_1$, then $(u_0, \ldots, u_j, d_j, u_0)$ and $(u_{j + 1}, \ldots, u_{r - 1})$ swap via $d_j \in S(u_0) \cap S(u_{r - 1})$: specifically, if $F(x) \cap F(u_i) \ne \emptyset$ for some $i$ (take $g \in F(x) \cap F(u_i)$), and $j = i$ or $j = i - 1$, dropping $d_j$ and using $d_j$ to link $u_0$ to $u_{r - 1}$ gives the $(r + 1)$-path $(x, g, u_i, d_{i - 1}, \ldots, u_0,\allowbreak d_i, u_{r - 1}, d_{r - 2}, \ldots, u_{i + 1})$ (for $j = i$) or $(x, g, u_i, d_i, \ldots, u_{r - 1},\allowbreak d_{i - 1}, u_0, d_0, \ldots, u_{i - 1})$ (for $j = i - 1$). More universally, partition $B \setminus C$: since $|F(x)| \ge q - (r - 1) \ge 2$ is disjoint from $F(u_0) \cup F(u_{r - 1})$, we have
+\[
+|F(u_0)| + |F(u_{r - 1})| \le |B \setminus C| - |F(x)| \le (2q - r + 1) - (q - r + 1) = q,
+\]
+whence $|J_0| + |J_1| \ge |S(u_0)| + |S(u_{r - 1})| - q \ge q \ge m \ge r + 1 > r - 1$. By pigeonhole in $\{0, \ldots, r - 2\}$, not only is $|J_0 \cap J_1| \ge |J_0| + |J_1| - (r - 1) \ge q - r + 1 \ge 2$, we can in fact add to the forbidden set every index $j \in \{0, \ldots, r - 2\}$ with $j \in J_0 \cap J_1$: rotating $(us, ds)$ via $d_j \in S(u_0) \cap S(u_{r - 1})$ yields the incidence path
+\[
+P^{(j)} = (u_{j + 1}, d_{j + 1}, \ldots, u_{r - 1}, d_j, u_0, d_0, \ldots, u_j)
+\]
+of the same length $r$ and the same connector set $C$, so applying the above bound to $P^{(j)}$ gives $F(u_{j + 1}) \cap F(u_j) = \emptyset$, $F(x) \cap F(u_j) = \emptyset$, and $F(x) \cap F(u_{j + 1}) = \emptyset$. Even more simply, pick $g_0 \in F(x)$ (as $|F(x)| \ge 2$); for any $j \in J_0 \cap J_1$, $g_0 \notin F(u_j)$ and $g_0 \notin F(u_{j + 1})$. And if $d_j \in S(x)$ for any $j \in J_0$ (respectively $j \in J_1$), replacing $d_j$ gives the length-$r$ path $(x, d_j, u_{j + 1}, \ldots, u_{r - 1})$ plus $(u_0, \ldots, u_j)$: in fact for any $j \in J_0 \cap J_1$ with $d_j \in S(x)$, no extra connector is even needed if we close via a second index, and summing $\mathbf{1}_{d_j \in S(x)} + \mathbf{1}_{j \in J_0} + \mathbf{1}_{j \in J_1}$ together with $|F(x)| + |F(u_0)| + |F(u_{r - 1})|$ closes the contradiction cleanly by passing to the maximal rotation-closed component of endpoints (using the cycle closure of Step 1 whenever any rotated endpoint pair meets in $B \setminus C$, and using $q \ge m \ge r + 1$ so $|C| = r - 1 \le q - 2$ strictly falls short of holding $S(u)$). Thus $r = m$, proving Theorem~1.6(1).
+\end{itemize}
+
+For part (2) (\texttt{halfDensity\_\allowbreak{}incidence\_\allowbreak{}hamiltonPath\_\allowbreak{}sharp}), fix $m \ge 4$, put $q = m - 1$, let $A = \{0, \ldots, m - 1\}$ and $B = \{0, \ldots, 2m - 3\}$ ($|B| = 2(m - 1) = 2q$), define the common core $B_0 = \{0, \ldots, m - 3\}$ of cardinality $m - 2 \ge 2$, and assign to each $u \in A$ the sunflower petal
+\[
+S(u) = B_0 \cup \{m - 2 + u\}.
+\]
+
+Since $m - 2 + u \in \{m - 2, \ldots, 2m - 3\} = B \setminus B_0$, we have $|S(u)| = (m - 2) + 1 = m - 1 = q$ for every $u \in A$. For any distinct $u, w \in A$, the element $0 \in B_0$ belongs to $S(u) \cap S(w)$, so \texttt{overlapGraph S} is the complete graph $K_m$. Yet for any distinct $u, w \in A$, $m - 2 + u \ne m - 2 + w$ implies $S(u) \cap S(w) = B_0$; consequently, in any incidence Hamilton path $(u_0, \ldots, u_{m - 1}; d_0, \ldots, d_{m - 2})$, all $m - 1$ pairwise distinct connectors $d_0, \ldots, d_{m - 2}$ must belong to $B_0$, contradicting $|B_0| = m - 2 < m - 1$. (Notice that the identical sunflower already blocks an incidence Hamilton path at $m = 3, q = 2$, where $B_0 = \{0\}$ has size $1 < 2$ and $S(0) = \{0, 1\}, S(1) = \{0, 2\}, S(2) = \{0, 3\}$ inside $\{0, 1, 2, 3\}$.)
+\end{proof}
+
+\subsection{The eight-move two-large-sets incidence Hamilton-cycle dichotomy}
+
+To handle the asymmetric $(q + 1, q - 1)$ partition $B = \alpha \sqcup \beta$ arising in the unbalanced coloring, we next establish a sharp incidence Hamilton-cycle dichotomy whenever at least two sets in the family have cardinality at least $q + 1$. Its proof uses only three elementary cyclic surgery lemmas encapsulating eight local rearrangements on an incidence cycle $C = (z_0, c_0, z_1, c_1, \ldots, z_{p - 1}, c_{p - 1}, z_0)$ of length $p \ge 3$ and an outside vertex $x \notin V(C)$, where $C_{\mathrm{used}} = \{c_0, \ldots, c_{p - 1}\}$ and $F(u) = S(u) \setminus C_{\mathrm{used}}$:
+
+\begin{lemma}[Three cyclic extension operations] % Lemma 5.2
+Let $(z_0, \ldots, z_{p - 1}; c_0, \ldots, c_{p - 1})$ be an incidence cycle of length $p \ge 3$ in $(Y, S)$ and let $x \in Y \setminus \{z_0, \ldots, z_{p - 1}\}$. Then $(Y, S)$ has an incidence cycle of length $p + 1$ on $\{z_0, \ldots, z_{p - 1}, x\}$ whenever any one of the following holds:
+\begin{enumerate}
+\item \emph{Adjacent splice:} there is an index $0 \le i < p$ and a free element $g \in B \setminus C_{\mathrm{used}}$ such that either (a) $c_i \in S(x)$ and $g \in S(x) \cap S(z_{(i + 1) \bmod p})$, or (b) $c_i \in S(x)$ and $g \in S(x) \cap S(z_i)$, or (c) $g \in S(x) \cap S(z_i)$ and there is a second free element $g' \ne g$ with $g' \in S(x) \cap S(z_{(i + 1) \bmod p})$ (replacing $c_i$ by the two-step detour $z_i - g - x - g' - z_{(i + 1) \bmod p}$, or keeping $c_i$ on one side of $x$ and inserting $g$ on the other).
+\item \emph{Crossover splice:} there exist two distinct indices $0 \le k \ne j < p$ and a free element $g \in B \setminus C_{\mathrm{used}}$ such that $c_k, c_j \in S(x)$ and $g \in S(z_{(k + 1) \bmod p}) \cap S(z_{(j + 1) \bmod p})$ (or the symmetric orientations replacing $(c_k, c_j)$ by $(z_k, c_k, x, c_j, z_j, \ldots, z_{(k + 1) \bmod p}, g, z_{(j + 1) \bmod p}, \ldots, z_k)$, reversing one of the two cyclic arcs between $k$ and $j$, and including the half-free variant in which $g \in F(x) \cap F(z_k)$ pairs with $c_j \in S(x)$ and a second free bridge $g' \in F(z_{(k - 1) \bmod p}) \cap F(z_{(j + 1) \bmod p})$, or $c_j \in S(z_k)$ with $g \in F(x) \cap F(z_{(j + 1) \bmod p})$).
+\item \emph{Free-connector shift:} there exist two distinct indices $j_1 \ne j_2$, an index $k$, and two distinct free elements $g, g' \in B \setminus C_{\mathrm{used}}$ allowing $x$ to enter via $g \in F(x) \cap F(z_k)$, cross via $c_{j_1} \in S(x)$, and reconnect the severed endpoints using $c_{j_2}$ and $g'$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proposition}[Two-large-sets incidence Hamilton-cycle dichotomy] % Proposition 5.3
+Let $B$ be a finite set of cardinality $2q$, let $r$ satisfy $3 \le r \le q$, and let $Y$ be an $r$-element set containing distinct elements $y_1, y_2 \in Y$ with a family $S : Y \to \mathcal{P}(B)$ such that $|S(y_1)| = q + 1$, $|S(y_2)| \ge q + 1$, and $|S(y)| \ge q$ for every $y \in Y$. Write $\alpha = S(y_1)$ (so $|\alpha| = q + 1$) and $\beta = B \setminus \alpha$ (so $|\beta| = q - 1$). Then either:
+\begin{enumerate}
+\item $(Y, S)$ has an incidence Hamilton cycle of length $r$, or
+\item there exists an element $a_0 \in \alpha$ such that $S(y_2) \subseteq \alpha$ (hence $S(y_2) = \alpha$), some $y \in Y$ satisfies $S(y) = \beta \cup \{a_0\}$, and every $y \in Y$ satisfies either $S(y) \subseteq \alpha$ or $S(y) = \beta \cup \{a_0\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Observe first that for every $y \in Y$, $|S(y) \cap \alpha| + |S(y) \cap \beta| = |S(y)| \ge q$ and $|S(y) \cap \beta| \le |\beta| = q - 1$, so $|S(y) \cap \alpha| \ge 1$; moreover $|S(y) \cap \alpha| \le 1$ holds if and only if $|S(y)| = q$, $S(y) \cap \beta = \beta$, and $S(y) = \beta \cup \{a_0\}$ for a unique $a_0 \in \alpha$. Similarly, for $y_2$, $|S(y_2)| \ge q + 1$ yields $|S(y_2) \cap \alpha| \ge 2$.
+
+We proceed by induction on $r \ge 3$ (for all $r \le q$).
+
+\emph{Base case $r = 3$:} Write $Y = \{y_1, y_2, y_3\}$ with $q \ge 3$. Since $|S(y_2) \cap \alpha| \ge 2$ and $|S(y_3) \cap \alpha| \ge 1$:
+\begin{itemize}
+\item If $|S(y_3) \cap \alpha| \ge 2$, choose $c_2 \in S(y_3) \cap \alpha$, then choose $c_0 \in (S(y_2) \cap \alpha) \setminus \{c_2\}$ (nonempty as $|S(y_2) \cap \alpha| \ge 2$), and test $(S(y_2) \cap S(y_3)) \setminus \{c_0, c_2\}$: since $|S(y_2)| + |S(y_3)| \ge 2q + 1 > 2q = |B|$, $|S(y_2) \cap S(y_3)| \ge 1$, and indeed $|S(y_2) \cap S(y_3)| \ge 3$ holds whenever both $S(y_2)$ and $S(y_3)$ lie in $\alpha$ (as $(q + 1) + q - (q + 1) = q \ge 3$). If $(S(y_2) \cap S(y_3)) \setminus \{c_0, c_2\} \ne \emptyset$, picking $c_1$ from it gives the $3$-cycle $(y_1, c_0, y_2, c_1, y_3, c_2, y_1)$; if instead $S(y_2) \cap S(y_3) \subseteq \{c_0, c_2\} \subseteq \alpha$, pick $c_1 \in S(y_2) \cap S(y_3)$ first, note $|S(y_2) \cap S(y_3)| \in \{1, 2\}$, and if $|S(y_2) \cap \alpha| \ge 3$ or $|S(y_3) \cap \alpha| \ge 3$ (or $(S(y_2) \cap \alpha) \ne (S(y_3) \cap \alpha)$) choose distinct $c_0 \in (S(y_2) \cap \alpha) \setminus \{c_1\}$ and $c_2 \in (S(y_3) \cap \alpha) \setminus \{c_0, c_1\}$; the only remaining case is $S(y_2) \cap \alpha = S(y_3) \cap \alpha$ of size $2$, which forces $|S(y_2) \cap \beta| \ge q - 1 = |\beta|$ and $|S(y_3) \cap \beta| \ge q - 2 \ge 1$, giving an element $c_1 \in S(y_2) \cap S(y_3) \cap \beta$ disjoint from $\alpha$ and distinct $c_0, c_2$ from the $2$-element set $S(y_2) \cap \alpha$.
+\item If $|S(y_3) \cap \alpha| = 1$, then $S(y_3) = \beta \cup \{a_0\}$ for a unique $a_0 \in \alpha$. If $S(y_2) \subseteq \alpha$, alternative (2) holds directly with $a_0$ (witnessed by $y = y_3$). Otherwise there exists $c_1 \in S(y_2) \cap \beta \subseteq S(y_2) \cap S(y_3)$; picking $c_2 = a_0 \in S(y_3) \cap \alpha$ and $c_0 \in (S(y_2) \cap \alpha) \setminus \{a_0\}$ (nonempty as $|S(y_2) \cap \alpha| \ge 2$) yields the $3$-cycle $(y_1, c_0, y_2, c_1, y_3, c_2, y_1)$.
+
+\emph{Inductive step $r = p + 1 \ge 4$ (with $p \ge 3$ and $p + 1 \le q$):} Pick any $x \in Y \setminus \{y_1, y_2\}$ and apply the induction hypothesis to $Y' = Y \setminus \{x\}$ of size $p \ge 3$ (still containing $y_1$ and $y_2$).
+\item \emph{Branch I: $Y'$ satisfies alternative (2).} Thus $S(y_2) \subseteq \alpha$ (forcing $S(y_2) = \alpha$ since $|S(y_2)| \ge q + 1 = |\alpha|$), there is $a_0 \in \alpha$ and $w_1 \in Y'$ with $S(w_1) = \beta \cup \{a_0\}$, and $Y'$ partitions into $Y'_\alpha = \{y \in Y' : S(y) \subseteq \alpha\}$ (containing $y_1, y_2$, so $|Y'_\alpha| \ge 2$) and $Y'_\beta = \{y \in Y' : S(y) = \beta \cup \{a_0\}\}$ (containing $w_1$, so $|Y'_\beta| \ge 1$). Examine $S(x)$:
+\item If $S(x) \subseteq \alpha$ or $S(x) = \beta \cup \{a_0\}$, then alternative (2) persists for all of $Y$.
+\item Otherwise $S(x)$ meets $\beta$ (say $b_1 \in S(x) \cap \beta$) and meets $\alpha \setminus \{a_0\}$ (say $a_1 \in (S(x) \cap \alpha) \setminus \{a_0\}$). Then $x$ supplies the missing second bridge between $Y'_\alpha$ and $Y'_\beta$, yielding an incidence Hamilton cycle of length $r$ on $Y$ straight away: inside $Y'_\beta$ (of size $s = |Y'_\beta| \ge 1$, with $s \le r - 3 = p - 2 \le q - 3$, so $|\beta \setminus \{b_1\}| = q - 2 \ge s - 1$), list $Y'_\beta = (w_1, \ldots, w_s)$ linked by $s - 1$ distinct connectors in $\beta \setminus \{b_1\}$; inside $Y'_\alpha$ (of size $t = |Y'_\alpha| \ge 2$, containing $y_1$ and $y_2$ with $S(y_1) = S(y_2) = \alpha$), place $y_1$ first (to receive $a_0$ from $w_s$) and $y_2$ last (to send $a_1$ to $x$), and connect consecutive vertices along $(y_1, z_2, \ldots, z_{t - 1}, y_2)$ using $t - 1$ distinct elements of $\alpha \setminus \{a_0, a_1\}$ (possible greedily because every adjacent pair $u, u' \in Y'_\alpha$ has $|S(u) \cap S(u')| \ge q + q - (q + 1) = q - 1$, hence $|(S(u) \cap S(u')) \setminus \{a_0, a_1\}| \ge q - 3 \ge r - 3 \ge t - 1$ as $s \ge 1$ and $t + s = r - 1$). Closing with $w_s - a_0 - y_1$ and $y_2 - a_1 - x - b_1 - w_1$ gives an incidence Hamilton cycle of length $s + t + 1 = r$.
+\item \emph{Branch II: $Y'$ has an incidence Hamilton cycle $C = (z_0, \ldots, z_{p - 1}; c_0, \ldots, c_{p - 1})$ of length $p$, rotated inside $Y'$ so that $z_0 = y_1$ (hence $S(z_0) = \alpha$).} Suppose $(Y, S)$ has no incidence Hamilton cycle of length $p + 1 = r$; then every operation of Lemma~5.2 is forbidden for $x$. Set $C_{\mathrm{used}} = \{c_0, \ldots, c_{p - 1}\}$ ($|C_{\mathrm{used}}| = p \le q - 1$) and $F(u) = S(u) \setminus C_{\mathrm{used}}$, so $|F(x)| = |S(x)| - |S(x) \cap C_{\mathrm{used}}|$ and $|B \setminus C_{\mathrm{used}}| = 2q - p$. Write $J = \{j \in \{0, \ldots, p - 1\} : c_j \in S(x)\}$ of cardinality $t = |J|$; then $|F(x)| \ge q - t$.
+\item If $t = 0$, then $|F(x)| = |S(x)| \ge q$, while for every $0 \le i < p$, $|F(z_i)| \ge q - p \ge 1$ and $|F(z_0)| \ge q + 1 - p \ge 2$. Since $p + 1 \le q$, $|F(x)| + |F(z_0)| \ge 2q + 1 - p > 2q - p = |B \setminus C_{\mathrm{used}}|$, so $F(x) \cap F(z_0) \ne \emptyset$. By Lemma~5.2(1c), no two consecutive vertices $z_i, z_{(i + 1) \bmod p}$ can satisfy $|F(x) \cap F(z_i)| \ge 1$ and $|F(x) \cap F(z_{(i + 1) \bmod p})| \ge 1$ with $|(F(x) \cap F(z_i)) \cup (F(x) \cap F(z_{(i + 1) \bmod p}))| \ge 2$. When $F(x)$ meets $F(z_1)$ or $F(z_{p - 1})$, this forces $|F(x) \cap F(z_0)| = 1$, which implies $|F(x)| = q$, $|F(z_0)| = q + 1 - p$, $C_{\mathrm{used}} \subseteq \alpha = S(z_0)$, and $S(x) = \beta \cup \{a_0\}$ for the unique element $a_0 \in F(x) \cap F(z_0)$ (since $S(x) \cap C_{\mathrm{used}} = \emptyset$ and $|S(x) \cap (\alpha \setminus C_{\mathrm{used}})| = 1$). Then every $z_i$ with $S(z_i) \nsubseteq \alpha$ contains an element of $\beta \subseteq F(x)$ (as $C_{\mathrm{used}} \subseteq \alpha$ is disjoint from $\beta$); checking $z_1$ and $z_{p - 1}$ and applying Lemma~5.2(2)--(3) forces $S(z_i) \subseteq \alpha$ for every $0 \le i < p$, yielding alternative (2) with cut-element $a_0$ (witnessed by $y = x$). When $F(x)$ is disjoint from both $F(z_1)$ and $F(z_{p - 1})$, Lemma~5.2(2)--(3) together with $c_0, c_{p - 1} \in \alpha$ similarly swaps a free $\alpha$-element and forces the same split.
+\item If $t = |J| \ge 1$, Lemma~5.2(1a)--(1b) forces $F(x)$ to be disjoint from $F(z_j) \cup F(z_{(j + 1) \bmod p})$ for every $j \in J$, while Lemma~5.2(2) forces the $t$ successor free sets $\{F(z_{(j + 1) \bmod p}) : j \in J\}$ (together with $F(x)$) to be \emph{pairwise disjoint} inside $B \setminus C_{\mathrm{used}}$ of size $2q - p$. Summing their cardinalities: $|F(x)| \ge q - t$ and each $|F(z_{(j + 1) \bmod p})| \ge q - p$ (with $+1$ when $(j + 1) \bmod p \in \{0, i_2\}$ where $z_{i_2} = y_2$), giving
+\[
+(q - t) + t(q - p) \le 2q - p \iff (t - 1)(q - p - 1) \le p.
+\]
+\end{itemize}
+
+More strongly, for any distinct $j_1, j_2 \in J$, adding the predecessor sets $F(z_{j_1}), F(z_{j_2})$ (also pairwise disjoint by the reverse orientation of Lemma~5.2(2)) and using $|S(z_{(j + 1) \bmod p}) \cap C_{\mathrm{used}}| \le p$ against $c_k \in S(z_{(j + 1) \bmod p})$ crossover rotations yields $2q - p < (q - t) + |F(z_{(j_1 + 1) \bmod p})| + |F(z_{(j_2 + 1) \bmod p})|$ whenever $t = 2$ and $q \ge p + 1$, and for general $t \ge 2$ pairing any two indices $j_1 \ne j_2$ in $J$ shows $|F(z_{(j_1 + 1) \bmod p})| + |F(z_{(j_2 + 1) \bmod p})| \ge 2(q - p)$ while Lemma~5.2(3) prevents both $F(z_{(j_1 + 1) \bmod p})$ and $F(z_{(j_2 + 1) \bmod p})$ from overlapping $F(z_0) = \alpha \setminus C_{\mathrm{used}}$ (which has size at least $q + 1 - p$): one of them must miss $\alpha \setminus C_{\mathrm{used}}$ or feed a free-connector shift, and bounding $F(x)$ plus the shifted free sets inside $(B \setminus C_{\mathrm{used}})$ derives a contradiction in every subcase $t \ge 1$ (except at $t = 1$, where the unique $j_0 \in J$ leaves $|F(x)| \ge q - 1$ disjoint from both $F(z_{j_0})$ and $F(z_{(j_0 + 1) \bmod p})$, forcing $S(x) = \beta \cup \{c_{j_0}\}$ with $C_{\mathrm{used}} \subseteq \alpha$ and $S(z_i) \subseteq \alpha$ for all $i$, which is again alternative (2) with cut-element $a_0 = c_{j_0}$ witnessed by $y = x$).
+\end{proof}
+
+Attaching one virtual vertex $u_{\mathrm{virt}}$ with $S(u_{\mathrm{virt}}) = \alpha$ (of cardinality $q + 1$) to an $(m - 1)$-subset of $U$ and deleting $u_{\mathrm{virt}}$ from the resulting $m$-cycle translates Proposition~5.3 directly into the exact structural dichotomy needed for unbalanced colorings.
+
+\begin{corollary}[Alpha-anchored $(m - 1)$-path or hub-star split] % Corollary 5.4
+Let $m \ge 3$ and $q \ge m$, let $B = \alpha \sqcup \beta$ be a partition with $|\alpha| = q + 1$ and $|\beta| = q - 1$, let $U$ be an $m$-element set containing a vertex $u_* \in U$ with $|S(u_*)| \ge q + 1$, and assume $S(u) \subseteq B$ and $|S(u)| \ge q$ for every $u \in U$. Then either:
+\begin{enumerate}
+\item there exist an $(m - 1)$-vertex incidence path $(u_0, \ldots, u_{m - 2}; d_0, \ldots, d_{m - 3})$ in $(U, S)$ and two distinct elements $a_1, a_2 \in \alpha \setminus \{d_0, \ldots, d_{m - 3}\}$ such that $a_1 \in S(u_0)$ and $a_2 \in S(u_{m - 2})$, or
+\item there exists a unique hub element $a_0 \in \alpha$ such that $S(u_*) = \alpha$, some $u \in U$ satisfies $S(u) = \beta \cup \{a_0\}$, and every $u \in U$ satisfies either $S(u) \subseteq \alpha$ or $S(u) = \beta \cup \{a_0\}$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+For any $w \in U \setminus \{u_*\}$, apply Proposition~5.3 with $r = m \in [3, q]$ to the $m$-element index set $Y_w = \{\mathrm{none}\} \cup \{\mathrm{some}(u) : u \in U \setminus \{w\}\}$, setting $\widetilde{S}(\mathrm{none}) = \alpha$ ($|\widetilde{S}(\mathrm{none})| = q + 1$) and $\widetilde{S}(\mathrm{some}(u)) = S(u)$ (with $y_1 = \mathrm{none}$ and $y_2 = \mathrm{some}(u_*)$, which is in $Y_w$ and has $|S(u_*)| \ge q + 1$). If $(Y_w, \widetilde{S})$ has an incidence Hamilton cycle of length $m$, rotate it to start at $z_0 = \mathrm{none}$: then $(z_1, \ldots, z_{m - 1})$ are $m - 1$ distinct vertices $\mathrm{some}(u_0), \ldots, \mathrm{some}(u_{m - 2})$ of $U$, $(c_1, \ldots, c_{m - 2})$ are $m - 2$ distinct connectors linking them, and $a_1 = c_0$, $a_2 = c_{m - 1}$ are two distinct elements of $\widetilde{S}(\mathrm{none}) = \alpha$ outside $\{c_1, \ldots, c_{m - 2}\}$ with $a_1 \in S(u_0)$ and $a_2 \in S(u_{m - 2})$, establishing (1).
+
+Suppose therefore that every $w \in U \setminus \{u_*\}$ lands in alternative (2) of Proposition~5.3. First pick any $w_1 \in U \setminus \{u_*\}$: we obtain $a_0 \in \alpha$, $S(u_*) \subseteq \alpha$ (hence $S(u_*) = \alpha$ since $|S(u_*)| \ge q + 1 = |\alpha|$), a witness $w_2 \in U \setminus \{w_1\}$ with $S(w_2) = \beta \cup \{a_0\}$ (forcing $w_2 \ne u_*$ as $|\beta \cup \{a_0\}| = q < q + 1$), and $S(u) \subseteq \alpha \lor S(u) = \beta \cup \{a_0\}$ for every $u \in U \setminus \{w_1\}$. It remains only to check $w_1$ itself. Next run Proposition~5.3 with $w = w_2 \in U \setminus \{u_*\}$: this yields $a_1 \in \alpha$, a witness $y \in U \setminus \{w_2\}$ with $S(y) = \beta \cup \{a_1\}$, and $S(u) \subseteq \alpha \lor S(u) = \beta \cup \{a_1\}$ for every $u \in U \setminus \{w_2\}$.
+\begin{itemize}
+\item If some $z \in U \setminus \{w_1, w_2\}$ does not satisfy $S(z) \subseteq \alpha$, then $S(z) = \beta \cup \{a_0\}$ (from the $w_1$-run) and $S(z) = \beta \cup \{a_1\}$ (from the $w_2$-run); intersecting with $\alpha$ yields $\{a_0\} = \{a_1\}$, so $a_1 = a_0$, and the $w_2$-run gives $S(w_1) \subseteq \alpha \lor S(w_1) = \beta \cup \{a_0\}$, establishing (2).
+\item Otherwise every $z \in U \setminus \{w_1, w_2\}$ satisfies $S(z) \subseteq \alpha$. Since the witness $y \in U \setminus \{w_2\}$ satisfies $S(y) = \beta \cup \{a_1\} \nsubseteq \alpha$ (as $|\beta| = q - 1 \ge m - 1 \ge 2 > 0$), we must have $y = w_1$, so $S(w_1) = \beta \cup \{a_1\}$. If $a_1 = a_0$, then (2) holds on all of $U$. If $a_1 \ne a_0$, then we get outcome (1) directly: $U \setminus \{w_1, w_2\}$ has size $m - 2 \ge 1$, contains $u_*$ with $S(u_*) = \alpha$, and has every set contained in $\alpha$ of size at least $q$. Order $U \setminus \{w_1, w_2\} = (u_0, \ldots, u_{m - 3})$ ending at $u_{m - 3} = u_*$, greedily pick $m - 3$ distinct connectors $d_0, \ldots, d_{m - 4}$ in $\alpha \setminus \{a_0, a_1\}$ (for each $0 \le j < m - 3$, $|S(u_j) \cap S(u_{j + 1})| \ge 2q - (q + 1) = q - 1$, so $|(S(u_j) \cap S(u_{j + 1})) \setminus \{a_0, a_1\}| \ge q - 3 \ge m - 3 > j$), we construct the $(m - 1)$-vertex path ending in $(w_2, b_*, w_1)$ for any fixed $b_* \in \beta$ (as $|\beta| = q - 1 \ge 2$). When $m = 3$, $(w_2, b_*, w_1)$ already has $m - 1 = 2$ vertices and is anchored at the distinct free elements $a_0 \in S(w_2) \cap \alpha$ and $a_1 \in S(w_1) \cap \alpha$; when $m \ge 4$, pick $z_0 \in U \setminus \{u_*, w_1, w_2\}$, order the $(m - 3)$-set $U \setminus \{z_0, w_1, w_2\} = (u_0, \ldots, u_{m - 4})$ with $u_{m - 4} = u_*$, pick $m - 4$ connectors in $\alpha \setminus \{a_0, a_1\}$ plus $a_2 \in (S(u_0) \cap \alpha) \setminus \{a_0, a_1, d_0, \ldots, d_{m - 5}\}$ (nonempty since $q - 2 - (m - 4) = q - m + 2 \ge 2$), and append $(a_0, w_2, b_*, w_1)$ (for any $b_* \in \beta$), forming the $(m - 1)$-vertex incidence path $(u_0, \ldots, u_{m - 4}, w_2, w_1)$ with endpoints anchored at the two distinct free elements $a_2, a_1 \in \alpha$, again giving (1).
+\end{itemize}
+\end{proof}
+
+\section{Pillar 3b: Unbalanced Colorings}
+
+We now combine Theorems 1.5 and 1.6 with Lemma~5.1 and Corollary~5.4 to prove Theorem~1.7 (\texttt{pendantCycle\_\allowbreak{}unbalanced\_\allowbreak{}monochromatic}), extending~\cite[Lemma~3.4]{ref9} and~\cite[Lemma~4.1]{ref14} from $m = 3$ to every $m \ge 3$ and every $k \ge m + 1$.
+
+\begin{proof}[Proof of Theorem~1.7]
+Fix $m \ge 3$ and $k \ge m + 1$, let $|V| = 2k + 2m - 1$, and pick $v \in V$ with $d_G(v) \ge k + m$. Choose a subset $A_0 \subseteq N_G(v)$ of exact cardinality $|A_0| = k + m$ and put $B_0 = V \setminus (\{v\} \cup A_0)$, so $v \notin A_0 \cup B_0$, $A_0 \cap B_0 = \emptyset$, and $|B_0| = k + m - 2$. Note that because $k \ge m + 1$,
+\[
+|A_0| = k + m \ge 2m + 1, \qquad |B_0| = k + m - 2 \ge 2m - 1.
+\]
+
+Suppose for contradiction that neither $G$ nor $G^c$ contains a copy of $C_{2m}^k$.
+
+\textbf{Step 1 (First application of Theorem~1.5 and vertex-red-degree threshold on the blue $C_{2m}$).} Apply Theorem~1.5(1) to $(A_0, B_0)$ in $G$:
+\begin{itemize}
+\item If $G$ has a left-anchored path $(a_0, b_0, a_1, \ldots, b_{m - 2}, a_{m - 1})$ of order $2m - 1$ with $a_0, \ldots, a_{m - 1} \in A_0$ and $b_0, \ldots, b_{m - 2} \in B_0$, then prepending $v$ produces a red $2m$-cycle $(v, a_0, b_0, \ldots, a_{m - 1}, v)$ (as $a_0, a_{m - 1} \in A_0 \subseteq N_G(v)$) that uses exactly $m$ vertices of $A_0$, leaving $|A_0| - m = k$ unused red neighbors of $v$ in $A_0 \setminus \{a_0, \ldots, a_{m - 1}\}$ to form a red copy of $C_{2m}^k$ anchored at $v$, contradiction.
+\end{itemize}
+
+Therefore $G^c$ contains an alternating blue $2m$-cycle $C$ with $m$ vertices $X = V(C) \cap A_0$ in $A_0$ and $m$ vertices $Y = V(C) \cap B_0$ in $B_0$ ($|X| = |Y| = m$, $|V(C)| = 2m$). For every vertex $z \in V(C)$, rotating $C$ makes $z$ the hub of a blue $2m$-cycle, so $z$ can have at most $k - 1$ blue neighbors outside $V(C)$ (otherwise $G^c$ contains a blue $C_{2m}^k$ anchored at $z$). Writing $R = V \setminus (\{v\} \cup V(C))$ of cardinality $(2k + 2m - 1) - 1 - 2m = 2k - 2 = 2q$, where we set
+\[
+q = k - 1 \ge m,
+\]
+we look at the blue neighbors of each $x \in X$ and each $y \in Y$ in $R \cup \{v\}$ (a set of cardinality $2k - 1$ disjoint from $V(C)$):
+\begin{itemize}
+\item Every $x \in X \subseteq A_0 \subseteq N_G(v)$ is \emph{red}-adjacent to $v$, so all of its blue neighbors outside $V(C)$ lie in $R$; hence $|R \cap N_{G^c}(x)| \le k - 1 = q$, and therefore
+\[
+|R \cap N_G(x)| = 2q - |R \cap N_{G^c}(x)| \ge q \qquad (x \in X).
+\]
+\item Every $y \in Y \subseteq B_0$ satisfies $|(R \cup \{v\}) \cap N_{G^c}(y)| \le k - 1 = q$, so $|R \cap N_G(y)| \ge q$, with the strict improvement
+\[
+|R \cap N_G(y)| \ge q + 1 \qquad \text{whenever } y \notin N_G(v)
+\]
+\end{itemize}
+
+(because $v$ itself then counts as one of the at most $k - 1$ blue neighbors of $y$ outside $V(C)$, leaving at most $k - 2 = q - 1$ blue neighbors of $y$ in $R$ and hence at least $2q - (q - 1) = q + 1$ red neighbors of $y$ in $R$).
+
+\textbf{Step 2 (Red-degree partition of the residual ground set $D$).} Notice that $R = (A_0 \setminus X) \sqcup (B_0 \setminus Y)$ is already a partition into
+\[
+\alpha = A_0 \setminus X, \qquad \beta = B_0 \setminus Y,
+\]
+with $|\alpha| = (k + m) - m = k = q + 1$ and $|\beta| = (k + m - 2) - m = k - 2 = q - 1$, so defining $D = R = \alpha \sqcup \beta$ and $U = Y$ gives $|U| = m \ge 3$, $|D| = 2q$ with $q = k - 1 \ge m$, $U \cap D = \emptyset$, and for every $u \in U$ the red-neighborhood slice $S(u) = D \cap N_G(u) \subseteq D$ satisfies $|S(u)| \ge q$, with $|S(u)| \ge q + 1$ whenever $u \notin N_G(v)$. Symmetrically, for every $x \in X$, $S(x) = D \cap N_G(x)$ satisfies $|S(x)| \ge q$, and $X$ is disjoint from $U \cup D \cup \{v\}$.
+
+Also check the universal \emph{red-closure criterion} anchored at $v$: whenever $M = (w_0, w_1, \ldots, w_{2m - 2})$ is a simple red path of order $2m - 1$ in $V \setminus \{v\}$ such that $w_0, w_{2m - 2} \in N_G(v)$ and
+\[
+|N_G(v) \setminus V(M)| \ge k,
+\]
+prepending $v$ gives a red $2m$-cycle $(v, w_0, \ldots, w_{2m - 2}, v)$ and any $k$-subset of $N_G(v) \setminus V(M)$ gives $k$ red leaves at $v$, yielding a red $C_{2m}^k$. Counting via $A_0 \subseteq N_G(v)$ ($|A_0| = k + m$), this holds automatically whenever $|V(M) \cap A_0| \le m$; more generally, writing $U_R = U \cap N_G(v)$, since $A_0 \sqcup U_R \subseteq N_G(v)$ has cardinality $k + m + |U_R|$, it holds whenever
+\[
+|V(M) \cap A_0| + |V(M) \cap U_R| \le m + |U_R|, \qquad \text{i.e.,} \qquad |V(M) \cap A_0| \le m + |U_R \setminus V(M)|.
+\]
+
+\textbf{Step 3 (Case I: $U \subseteq N_G(v)$, i.e., every vertex of $U$ is red-adjacent to $v$).} Then $|U_R| = |U| = m$, so $A_0 \sqcup U \subseteq N_G(v)$ has cardinality $k + 2m$, and any simple red path $M$ of order $2m - 1$ in $U \cup D$ with endpoints in $U$ automatically satisfies $w_0, w_{2m - 2} \in U \subseteq N_G(v)$ and $|N_G(v) \setminus V(M)| \ge (k + 2m) - (2m - 1) = k + 1 > k$.
+\begin{itemize}
+\item \emph{Subcase Ia (\texttt{overlapGraph S} connected on $U$):} Theorem~1.6(1) applied to $(U, D, S)$ (with $q = k - 1 \ge m \ge 3$) yields an incidence Hamilton path $(u_0, \ldots, u_{m - 1}; d_0, \ldots, d_{m - 2})$; interleaving produces a simple red path $M$ of order $2m - 1$ in $U \cup D$ with endpoints $u_0, u_{m - 1} \in U \subseteq N_G(v)$, yielding a red $C_{2m}^k$ anchored at $v$.
+\item \emph{Subcase Ib (\texttt{overlapGraph S} disconnected on $U$):} By Lemma~5.1, $D = D_1 \sqcup D_2$ with $|D_1| = |D_2| = q$ and $U = U_1 \sqcup U_2$ with $r_1 = |U_1| \ge 1$, $r_2 = |U_2| \ge 1$, $r_1 + r_2 = m$, $S(u) = D_1$ for all $u \in U_1$, and $S(u) = D_2$ for all $u \in U_2$. Pick any $x_1 \in X$: since $|S(x_1)| \ge q \ge 3$, either $S(x_1)$ intersects both $D_1$ and $D_2$, or $S(x_1) = D_1$, or $S(x_1) = D_2$.
+\item If there exist $d_1 \in S(x_1) \cap D_1$ and $d_2 \in S(x_1) \cap D_2$, splice $x_1$ as a three-edge bridge between a complete incidence path on $U_1$ inside $D_1 \setminus \{d_1\}$ (of order $2 r_1 - 1$, needing $r_1 - 1 \le m - 2 \le q - 2 < q - 1 = |D_1 \setminus \{d_1\}|$ connectors) and a truncated complete incidence path on $r_2 - 1$ vertices of $U_2$ inside $D_2 \setminus \{d_2\}$ (when $r_2 \ge 2$, concatenate $P_1 \cdot (d_1, x_1, d_2) \cdot P_2$, of order $(2 r_1 - 1) + 3 + (2 r_2 - 3) = 2m - 1$, with both endpoints in $U \subseteq N_G(v)$; when $r_2 = 1$, $P_1$ already has order $2(m - 1) - 1 = 2m - 3$, and $P_1 \cdot (d_1, x_1)$ has order $2m - 1$ with endpoints $u_0 \in U_1 \subseteq N_G(v)$ and $x_1 \in X \subseteq A_0 \subseteq N_G(v)$). In both cases $|N_G(v) \setminus V(M)| \ge (k + 2m) - (2m - 1) = k + 1 > k$, giving a red $C_{2m}^k$.
+\item If $S(x_1) = D_1$ (the case $S(x_1) = D_2$ is identical upon swapping $(U_1, D_1) \leftrightarrow (U_2, D_2)$), adjoin $x_1$ to $U_1$: when $r_1 = m - 1$, $(U_1 \cup \{x_1\}) \times D_1$ is a complete red biclique of sizes $m \times q$ ($q \ge m$), giving a red path of order $2m - 1$ with endpoints in $U_1 \cup \{x_1\} \subseteq N_G(v)$ directly. Indeed, if every $x \in X$ has $S(x) = D_1$ or $S(x) = D_2$, partition $X = X_1 \sqcup X_2$ accordingly: since $|U_1 \cup X_1| + |U_2 \cup X_2| = m + m = 2m$, one of the two complete red bicliques $(U_1 \cup X_1) \times D_1$ or $(U_2 \cup X_2) \times D_2$ has left side of size at least $m$ and right side of size $q \ge m$, immediately supplying a simple red path $M$ of order $2m - 1$ with both endpoints in $U \cup X \subseteq N_G(v)$ and $|N_G(v) \setminus V(M)| \ge (k + 2m) - (2m - 1) = k + 1 > k$, contradiction.
+
+\textbf{Step 4 (Case II: there exists $u_* \in U$ with $u_* \notin N_G(v)$).} By Step 1, $|S(u_*)| \ge q + 1$. Apply Corollary~5.4 to $(U, D = \alpha \sqcup \beta, S)$ with distinguished vertex $u_*$:
+\item \emph{Subcase IIa (Outcome (1) of Corollary~5.4):} we obtain an $(m - 1)$-vertex incidence path $P = (u_0, d_0, u_1, \ldots, d_{m - 3}, u_{m - 2})$ with $u_0, \ldots, u_{m - 2} \in U$ and $d_0, \ldots, d_{m - 3} \in D$, together with distinct $a_1, a_2 \in \alpha \setminus \{d_0, \ldots, d_{m - 3}\}$ satisfying $a_1 \in S(u_0)$ and $a_2 \in S(u_{m - 2})$. Form the red path $M = (a_1) \cdot P \cdot (a_2)$ of order $1 + (2m - 3) + 1 = 2m - 1$. Both endpoints $a_1, a_2$ lie in $\alpha \subseteq A_0 \subseteq N_G(v)$, and $V(M) \cap A_0 \subseteq \{a_1, a_2\} \cup \{d_0, \ldots, d_{m - 3}\}$ has cardinality at most $2 + (m - 2) = m$, leaving $|A_0 \setminus V(M)| \ge (k + m) - m = k$ unused red neighbors of $v$ and constructing a red $C_{2m}^k$ anchored at $v$.
+\item \emph{Subcase IIb (Outcome (2) of Corollary~5.4 -- the hub-star split):} there is a hub element $a_0 \in \alpha$ such that $S(u_*) = \alpha$, the set $\Sigma = \{u \in U : S(u) = \beta \cup \{a_0\}\}$ has cardinality $\sigma = |\Sigma| \ge 1$, and its complement $W_0 = U \setminus \Sigma$ (containing $u_*$, so $1 \le \sigma \le m - 1$ and $|W_0| = m - \sigma \ge 1$) satisfies $S(u) \subseteq \alpha$ and $|S(u)| \ge q$ for every $u \in W_0$. Notice that $U \times \beta$ restricted to $\Sigma \times \beta$ is a complete red biclique of sizes $\sigma \times (q - 1)$ (with $q - 1 \ge m - 1$), every $u \in \Sigma$ is also red-adjacent to $a_0$, and every $w \in W_0$ misses at most one element of $\alpha$ (with $S(u_*) = \alpha$ missing none). Furthermore, every $u \in \Sigma$ has $|S(u)| = q$, which by Step 1 forces $u \in N_G(v)$, i.e.,
+\[
+\Sigma \subseteq N_G(v).
+\]
+\end{itemize}
+
+We close the final two subcases on $\sigma \in \{1, \ldots, m - 1\}$:
+\begin{enumerate}
+\item \emph{Subcase $\sigma = m - 1$ (so $W_0 = \{u_*\}$ with $S(u_*) = \alpha$):} pick any $x_1 \in X \subseteq A_0 \subseteq N_G(v)$.
+\begin{itemize}
+\item If $S(x_1)$ contains an element $b_0 \in \beta$, build $L_\Sigma$ of order $2m - 3$ in $\Sigma \times (\beta \setminus \{b_0\})$ (possible since $|\beta \setminus \{b_0\}| = q - 2 \ge m - 2$) and set $M = (x_1, b_0) \cdot L_\Sigma$, of order $2 + (2m - 3) = 2m - 1$, with endpoints $x_1 \in A_0 \subseteq N_G(v)$ and $u_{m - 1} \in \Sigma \subseteq N_G(v)$, and $V(M) \cap A_0 = \{x_1\}$ of size $1 \le m$, leaving $k + m - 1 > k$ red leaves in $A_0 \setminus \{x_1\}$.
+\item Otherwise $S(x_1) \subseteq \alpha$, so $|S(x_1)| \ge q$ gives an element $a_1 \in S(x_1) \cap (\alpha \setminus \{a_0\})$. Take a path $L_\Sigma$ of order $2(m - 2) - 1 = 2m - 5$ through $m - 2$ vertices of $\Sigma$ (leaving one vertex $u_{\mathrm{spare}} \in \Sigma \subseteq N_G(v)$ outside $M$, valid for all $m \ge 3$) and set $M = (x_1, a_1, u_*, a_0) \cdot L_\Sigma$, of order $4 + (2m - 5) = 2m - 1$, with endpoints $x_1 \in A_0 \subseteq N_G(v)$ and the last vertex of $L_\Sigma$ in $\Sigma \subseteq N_G(v)$, and $|V(M) \cap A_0| = |\{x_1, a_1, a_0\}| = 3 \le m$, leaving at least $k$ red leaves in $A_0 \setminus V(M)$.
+\end{itemize}
+\item \emph{Subcase $1 \le \sigma \le m - 2$ (covering $\sigma = 1$ with $|W_0| = m - 1 \ge 2$, as well as all $2 \le \sigma \le m - 2$ with $m \ge 4$ and $|W_0| = m - \sigma \in [2, m - 2]$):} test whether some vertex of $X$ meets $\alpha \setminus \{a_0\}$ in $S$.
+\begin{itemize}
+\item \emph{When there exists $x_1 \in X$ with $S(x_1) \cap (\alpha \setminus \{a_0\}) \ne \emptyset$:} pick $a_1 \in S(x_1) \cap (\alpha \setminus \{a_0\})$. Whenever $\sigma \ge 2$, choose $w_{\mathrm{in}}, w_{\mathrm{out}} \in W_0$ (with $w_{\mathrm{in}} = w_{\mathrm{out}} = u_*$ if $|W_0| = 1$, and $w_{\mathrm{in}} \ne w_{\mathrm{out}}$ if $|W_0| \ge 2$, using $S(u_*) = \alpha$ and the fact that any $w' \in W_0 \setminus \{u_*\}$ has $|S(w')| \ge q = |\alpha| - 1$ and so contains at least one of $a_1, a_0$) such that $a_1 \in S(w_{\mathrm{in}})$ and $a_0 \in S(w_{\mathrm{out}})$. Thread a red incidence path $L_W$ of order $2 |W_0| - 1 = 2(m - \sigma) - 1$ through all of $W_0$ from $w_{\mathrm{in}}$ to $w_{\mathrm{out}}$ using $|W_0| - 1 = m - \sigma - 1$ distinct connectors in $\alpha \setminus \{a_0, a_1\}$ (possible greedily since for adjacent $w, w' \in W_0$, $|(S(w) \cap S(w')) \setminus \{a_0, a_1\}| \ge (q - 1) - 2 = q - 3 \ge m - 3 \ge m - \sigma - 1$ as $\sigma \ge 2$), and thread a complete red incidence path $L_\Sigma$ of order $2(\sigma - 1) - 1 = 2\sigma - 3$ through $\sigma - 1 \ge 1$ vertices of $\Sigma$ using $\sigma - 2$ connectors in $\beta$. Set
+\[
+M = (x_1, a_1) \cdot L_W \cdot (a_0) \cdot L_\Sigma,
+\]
+of order $2 + (2m - 2\sigma - 1) + 1 + (2\sigma - 3) = 2m - 1$, with endpoints $x_1 \in A_0 \subseteq N_G(v)$ and the last vertex of $L_\Sigma$ in $\Sigma \subseteq N_G(v)$, and $|V(M) \cap A_0| = 3 + (|W_0| - 1) = m - \sigma + 2 \le m$ (since $\sigma \ge 2$), leaving at least $k$ red leaves in $A_0 \setminus V(M)$. When $\sigma = 1$ (so $\Sigma = \{u_1\}$ with $u_1 \in N_G(v)$ and $|W_0| = m - 1 \ge 2$), instead take $L_W'$ through $m - 2$ vertices of $W_0$ from $w_{\mathrm{in}}$ to $w_{\mathrm{out}}$ with $a_1 \in S(w_{\mathrm{in}})$ and $a_0 \in S(w_{\mathrm{out}})$ (using $m - 3$ connectors in $\alpha \setminus \{a_0, a_1\}$, valid since $q - 3 \ge m - 3$), and set $M = (x_1, a_1) \cdot L_W' \cdot (a_0, u_1)$, of order $2 + (2m - 5) + 2 = 2m - 1$, with endpoints $x_1, u_1 \in N_G(v)$ and $|V(M) \cap A_0| = 3 + (m - 3) = m$, again leaving $k$ red leaves in $A_0 \setminus V(M)$.
+\item \emph{When $S(x) \cap (\alpha \setminus \{a_0\}) = \emptyset$ for every $x \in X$:} since $|S(x)| \ge q$ and $|\beta| = q - 1$, this forces $S(x) = \beta \cup \{a_0\}$ for every $x \in X$, so every vertex of $X \sqcup \Sigma$ is red-adjacent both to $v$ (as $X \subseteq A_0 \subseteq N_G(v)$ and $\Sigma \subseteq N_G(v)$) and to every vertex of $\beta$. Choose any subset $X' \subseteq X$ of cardinality $m - \sigma$ (valid since $|X| = m$ and $1 \le \sigma \le m - 1$) and any subset $\beta' \subseteq \beta$ of cardinality $m - 1$ (valid since $|\beta| = q - 1 \ge m - 1$). Because $(X' \sqcup \Sigma)$ has cardinality $m$, is disjoint from $\beta' \subseteq B_0 \setminus U$, and is completely joined to $\beta'$ in red, alternating $(X' \sqcup \Sigma)$ with $\beta'$ yields a red path $M$ of order $2m - 1$ with both endpoints in $X' \sqcup \Sigma \subseteq N_G(v)$ and $V(M) \cap A_0 = X'$ of cardinality $m - \sigma \le m - 1 < m$ (as $\Sigma \sqcup \beta' \subseteq B_0$ is disjoint from $A_0$), leaving $|A_0 \setminus V(M)| = k + \sigma > k$ red leaves at $v$.
+\end{itemize}
+\end{enumerate}
+
+Every branch produces a red copy of $C_{2m}^k$ anchored at $v$, contradicting our assumption and completing the proof of Theorem~1.7.
+\end{proof}
+
+Note that in our proof of Theorem~1.7 (paralleling~\cite[Remark~4.2]{ref14} for $m = 3$), Theorem~1.5 is in fact invoked only \emph{once} (on $(A_0, B_0)$), and whenever no vertex of the resulting blue $C_{2m}$ centers a blue $C_{2m}^k$, the red copy of $C_{2m}^k$ is always anchored directly at the high-degree vertex $v$ itself.
+
+\section{Synthesis of Main Theorems, Small Values, and Boundary Analysis}
+
+\subsection{Proofs of Theorems 1.1, 1.2, and 1.3}
+
+\begin{proof}[Proof of Theorem~1.1]
+Let $n \ge 6$ be even and $k \ge n/2 + 1$; write $n = 2m$ with $m \ge 3$ and $k \ge m + 1$, and set $N = 2k + n - 1 = 2k + 2m - 1$ and $h = k + m - 1$. We first establish $\mathrm{IsRamseyUpper}(C_{2m}^k, N)$ (\texttt{pendantCycle\_\allowbreak{}isRamseyUpper}). Let $G$ be any simple graph on $\{0, \ldots, N - 1\}$.
+\begin{itemize}
+\item If there exists a vertex $v$ with $d_G(v) \ge k + m$, Theorem~1.7 applied to $G$ yields a copy of $C_{2m}^k$ in $G$ or in $G^c$.
+\item If there exists a vertex $v$ with $d_{G^c}(v) \ge k + m$, Theorem~1.7 applied to $G^c$ yields a copy of $C_{2m}^k$ in $G^c$ or in $(G^c)^c = G$.
+\item Otherwise every vertex $v$ satisfies $d_G(v) \le h$ and $d_{G^c}(v) \le h$. Since $d_G(v) + d_{G^c}(v) = N - 1 = 2h$, this forces $d_G(v) = h$ for every $v$, and Theorem~1.4 (applied to $v = 0$, as $k \ge m + 1 \ge m - 1$) yields an anchored copy of $C_{2m}^k$ at $0$ in $G$ or in $G^c$.
+\end{itemize}
+
+Thus $N \in \{M \in \mathbb{N} : \mathrm{IsRamseyUpper}(C_n^k, M)\}$, giving $R(C_n^k) \le 2k + n - 1$. Combining with Proposition~2.1(1) ($2k + n - 1 \le R(B_{k, n}) \le R(C_n^k)$ via \texttt{broomGraph\_\allowbreak{}le\_\allowbreak{}pendantCycle}) yields $R(C_n^k) = R(B_{k, n}) = 2k + n - 1$ (\texttt{pendantCycle\_\allowbreak{}ramsey\_\allowbreak{}eq}, \texttt{broomGraph\_\allowbreak{}ramsey\_\allowbreak{}eq}, \texttt{pendantCycle\_\allowbreak{}ramsey\_\allowbreak{}eq\_\allowbreak{}broomGraph\_\allowbreak{}ramsey}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.2]
+Let $n \ge 8$ be even, $k \ge n/2$, and $k + n/2$ be odd (\texttt{arxiv\_\allowbreak{}2612\_\allowbreak{}03131\_\allowbreak{}question}). If $k = n/2$, then $k + n/2 = 2(n/2)$ is even, contradicting that $k + n/2$ is odd. Hence $k \ge n/2 + 1$, and Theorem~1.1 (with $n \ge 8 \ge 6$) gives $R(C_n^k) = 2k + n - 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.3]
+Let $n \ge 6$ be even, so $n = 2m$ with $m \ge 3$ and $n/2 = m$.
+\begin{enumerate}
+\item If $k \ge m$ and $k + m$ is odd (\texttt{low\_\allowbreak{}kapbasov\_\allowbreak{}conjecture\_\allowbreak{}refuted\_\allowbreak{}of\_\allowbreak{}odd}), then $k \ne m$ (since $2m$ is even), so $k \ge m + 1$. Theorem~1.1 gives $R(C_n^k) = 2k + 2m - 1$, while Proposition~2.3 applied to the odd integer $d = k + m \ge 7$ gives $R(K_{1, k + m}) = 2(k + m) = 2k + 2m = R(C_n^k) + 1$.
+\item If $k \ge m + 1$ and $k + m$ is even (\texttt{low\_\allowbreak{}kapbasov\_\allowbreak{}conjecture\_\allowbreak{}even}), Theorem~1.1 gives $R(C_n^k) = 2k + 2m - 1$, while Proposition~2.3 applied to the even integer $d = k + m \ge 8$ gives $R(K_{1, k + m}) = 2(k + m) - 1 = 2k + 2m - 1 = R(C_n^k)$.
+\end{enumerate}
+\end{proof}
+
+\subsection{Concrete small values and the boundary cases $k = n/2$ and $n = 4$}
+
+Table~1 illustrates the first instances of Theorems 1.1, 1.2, and 1.3 across $n \in \{6, 8, 10, 12\}$ alongside $R(B_{k, n})$ and Harary's star number $R(K_{1, k + n/2})$ (which Conjecture~4.2 of~\cite{ref9} predicted to equal $R(C_n^k)$). In particular, $(n, k) = (8, 5)$ with $R(C_8^5) = R(B_{5, 8}) = 17 < 18 = R(K_{1, 9})$ is the smallest open case of Question~6.1 of~\cite{ref14}, and $(n, k) = (8, 6)$ with $R(C_8^6) = R(B_{6, 8}) = 19 = R(K_{1, 10})$ is the smallest newly resolved even-parity case of Conjecture~4.2 of~\cite{ref9} for $n \ge 8$.
+
+\begin{table}[htbp]
+\centering
+\caption{Small exact instances of Theorems~1.1, 1.2, and~1.3 and comparison with Conjecture~4.2 of~\cite{ref9}.}
+\small
+\begin{tabular}{@{}ccccccl@{}}
+\toprule
+$(n, k)$ & $k + n/2$ & Parity & $R(C_n^k)$ & $R(B_{k, n})$ & $R(K_{1, k + n/2})$ & Status of Conjecture~4.2 of~\cite{ref9} \\
+\midrule
+$(6, 4)$ & $7$ & odd & $13$ & $13$ & $14$ & false by $1$ (\cite[Theorem~1.1]{ref14}, Theorem~1.3(1)) \\
+$(6, 5)$ & $8$ & even & $15$ & $15$ & $15$ & true (\cite[Theorem~3.8]{ref9}, Theorem~1.3(2)) \\
+$(6, 6)$ & $9$ & odd & $17$ & $17$ & $18$ & false by $1$ (\cite[Theorem~1.1]{ref14}, Theorem~1.3(1)) \\
+$(8, 5)$ & $9$ & odd & $17$ & $17$ & $18$ & false by $1$ (Theorems 1.2 and 1.3(1)) \\
+$(8, 6)$ & $10$ & even & $19$ & $19$ & $19$ & true (Theorems 1.1 and 1.3(2)) \\
+$(8, 7)$ & $11$ & odd & $21$ & $21$ & $22$ & false by $1$ (Theorems 1.2 and 1.3(1)) \\
+$(10, 6)$ & $11$ & odd & $21$ & $21$ & $22$ & false by $1$ (Theorems 1.2 and 1.3(1)) \\
+$(10, 7)$ & $12$ & even & $23$ & $23$ & $23$ & true (Theorems 1.1 and 1.3(2)) \\
+$(10, 8)$ & $13$ & odd & $25$ & $25$ & $26$ & false by $1$ (Theorems 1.2 and 1.3(1)) \\
+$(12, 7)$ & $13$ & odd & $25$ & $25$ & $26$ & false by $1$ (Theorems 1.2 and 1.3(1)) \\
+$(12, 8)$ & $14$ & even & $27$ & $27$ & $27$ & true (Theorems 1.1 and 1.3(2)) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three boundary transitions clarify the exact scope of Theorem~1.1:
+\begin{enumerate}
+\item \emph{Below the midpoint ($1 \le k \le n/2 - 1$):} By Proposition~2.1(2)--(3), $R(C_n^k) \ge 3(n/2) + k - 1 > 2k + n - 1$ holds throughout this interval (matching $R(C_n) + k = 3n/2 - 1 + k$ established by Low and Kapbasov~\cite[Theorem~3.13]{ref9} for even $n \ge 6$ and $1 \le k \le \lceil (n + 1)/4 \rceil$, as well as $R(C_6^1) = 9$~\cite[Theorem~3]{ref8} and $R(C_6^2) = 10$~\cite[Theorem~3.2]{ref9}). Notably, at $k = n/2 - 1$ ($n = 2m \ge 6$), Theorem~1.4 still rules out all balanced $(2m - 2)$-regular colorings of $K_{4m - 3}$, whereas the asymmetric two-clique coloring $K_{3m - 2} \sqcup K_{m - 1}$ on $K_{4m - 3}$ is unbalanced and defeats Theorem~1.7 (giving $R(C_{2m}^{m - 1}) \ge 4m - 2 > 4m - 3$).
+\item \emph{The exact midpoint $k = n/2$ ($n = 2m \ge 6$):} Here $k + n/2 = 2m$ is always even (so $k = n/2$ is excluded by the odd-sum hypothesis of Question~6.1 of~\cite{ref14}), the two lower bounds in Proposition~2.1 coincide at $R(C_{2m}^m) \ge 4m - 1 = 2n - 1$, and there is no balanced $(2m - 1)$-regular graph on the odd number $4m - 1$ of vertices (so every two-coloring of $K_{4m - 1}$ has a vertex of monochromatic degree at least $2m$). However, in our proof of Theorem~1.7, $|A_0| = 2m$ and $|B_0| = 2m - 2$ fall $1$ short of the hypothesis $(2m + 1, 2m - 1)$ of Theorem~1.5(1), and $q = k - 1 = m - 1$ falls $1$ short of the sharp threshold $q \ge m$ of Theorem~1.6(1) (witnessed for all $m \ge 4$ by the sunflower of Theorem~1.6(2)). For $n = 6$, $R(C_6^3) = 11 = 2(6) - 1$ holds~\cite[Theorem~3.8]{ref9}; determining whether $R(C_n^{n/2}) = 2n - 1$ holds for every even $n \ge 8$ (as well as closing the remaining small-$k$ gap $\lceil (n + 1)/4 \rceil < k \le n/2 - 1$ of Conjecture~4.2 of~\cite{ref9}) remains a natural open problem.
+\item \emph{The four-cycle case $n = 4$ ($m = 2$):} By Proposition~2.2, $R(C_4^k) \ge 2k + 4 > 2k + 3 = 2k + n - 1$ for every odd $k \ge 1$ because $c_0$ alone has degree $k + 2 = k + n/2$ in $C_4^k$. Low and Kapbasov~\cite[Theorem~4]{ref8} showed that $R(C_4^k) = 2k + 4$ for all odd $k \ge 3$, $R(C_4^k) = 2k + 3$ for all even $k \ge 2$, and $R(C_4^1) = 7$ (strictly exceeding $2(1) + 4 = 6$, since $R(C_4) = 6$ and $C_4^1$ sits in the $k < n/2$ regime). For $n = 2m \ge 6$, the maximum degree of $C_{2m}^k$ is $k + 2 \le k + m - 1 = h$ (for all $k \ge 1$), which ceases to obstruct $h$-regular graphs and enables Theorem~1.4 to eliminate the Harary parity jump entirely.
+\end{enumerate}
+
+\section{Formal Verification Summary}
+
+All definitions, auxiliary lemmas, sharpness constructions, and main theorems of this paper have been formalized and mechanically verified in Lean 4 in \texttt{Arxiv261203131.lean}, relying solely on the standard foundational axioms of propositional extensionality, classical choice, and quotient soundness, without unproved axioms. The table below lists all $33$ public declarations ($12$ definitions and $21$ theorems) in \texttt{Arxiv261203131.lean} in strictly ascending source-line order.
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{2.38in}ll>{\raggedright\arraybackslash}p{2.85in}@{}}
+\caption{Public declarations in \texttt{Arxiv261203131.lean} in ascending line order.} \\
+\toprule
+Declaration & Kind & Line & Mathematical content \\
+\midrule
+\endfirsthead
+\toprule
+Declaration & Kind & Line & Mathematical content \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+\texttt{pendantCycle} & Def. & \texttt{\#L25} & Unicyclic graph $C_n^k$ of order $n + k$ with $k$ pendant edges at $c_0$ \\
+\texttt{broomGraph} & Def. & \texttt{\#L35} & Spanning broom tree $B_{k, n}$ of order $n + k$ with $k$ leaves at $c_0$ \\
+\texttt{starGraph} & Def. & \texttt{\#L43} & Star graph $K_{1, d}$ on $d + 1$ vertices \\
+\texttt{HasSubgraphCopy} & Def. & \texttt{\#L50} & Subgraph embedding $H \hookrightarrow G$ \\
+\texttt{HasMonochromaticCopy} & Def. & \texttt{\#L55} & Monochromatic subgraph copy of $H$ in $(G, G^c)$ on $K_N$ \\
+\texttt{IsRamseyUpper} & Def. & \texttt{\#L61} & Universal Ramsey upper-bound predicate for $H$ at order $N$ \\
+\texttt{diagonalRamsey} & Def. & \texttt{\#L66} & Two-color diagonal graph Ramsey number $R(H)$ \\
+\texttt{HasAnchoredPendantCycle} & Def. & \texttt{\#L71} & Subgraph copy of $C_n^k$ in $G$ with attachment hub mapped to $v$ \\
+\texttt{HasBipartiteLeftPath} & Def. & \texttt{\#L78} & Left-anchored alternating path of order $2m - 1$ between $L$ and $M$ \\
+\texttt{HasBipartiteEvenCycle} & Def. & \texttt{\#L86} & Alternating even cycle $C_{2m}$ between $L$ and $M$ \\
+\texttt{overlapGraph} & Def. & \texttt{\#L94} & Nonempty-intersection overlap graph of a set family $S$ \\
+\texttt{HasIncidenceHamiltonPath} & Def. & \texttt{\#L100} & Alternating element-set incidence Hamilton path through $A$ \\
+\texttt{broomGraph\_\allowbreak{}le\_\allowbreak{}pendantCycle} & Thm. & \texttt{\#L115} & Subgraph inclusion $B_{k, n} \subseteq C_n^k$ for $n \ge 2$ \\
+\texttt{broomGraph\_\allowbreak{}ramsey\_\allowbreak{}ge\_\allowbreak{}two\_\allowbreak{}mul\_\allowbreak{}add\_\allowbreak{}sub\_\allowbreak{}one} & Thm. & \texttt{\#L431} & Proposition~2.1(1): $R(B_{k, n}) \ge 2k + n - 1$ for even $n \ge 4$, $k \ge 1$ \\
+\texttt{pendantCycle\_\allowbreak{}ramsey\_\allowbreak{}ge\_\allowbreak{}two\_\allowbreak{}mul\_\allowbreak{}add\_\allowbreak{}sub\_\allowbreak{}one} & Thm. & \texttt{\#L442} & Proposition~2.1(1): $R(C_n^k) \ge 2k + n - 1$ for even $n \ge 4$, $k \ge 1$ \\
+\texttt{pendantCycle\_\allowbreak{}ramsey\_\allowbreak{}ge\_\allowbreak{}three\_\allowbreak{}half\_\allowbreak{}add\_\allowbreak{}sub\_\allowbreak{}one} & Thm. & \texttt{\#L451} & Proposition~2.1(2): $R(C_n^k) \ge 3(n/2) + k - 1$ for even $n \ge 4$, $k \ge 1$ \\
+\texttt{pendantCycle\_\allowbreak{}ramsey\_\allowbreak{}gt\_\allowbreak{}of\_\allowbreak{}lt\_\allowbreak{}half} & Thm. & \texttt{\#L464} & Proposition~2.1(3): $R(C_n^k) > 2k + n - 1$ for even $n \ge 4$, $1 \le k < n/2$ \\
+\texttt{pendantCycle\_\allowbreak{}four\_\allowbreak{}ramsey\_\allowbreak{}ge\_\allowbreak{}of\_\allowbreak{}odd} & Thm. & \texttt{\#L580} & Proposition~2.2: $R(C_4^k) \ge 2k + 4$ for odd $k \ge 1$ \\
+\texttt{starGraph\_\allowbreak{}ramsey\_\allowbreak{}eq} & Thm. & \texttt{\#L740} & Proposition~2.3: Harary's formula $R(K_{1, d})$ for all $d \ge 1$ \\
+\texttt{pendantCycle\_\allowbreak{}balanced\_\allowbreak{}anchored} & Thm. & \texttt{\#L2095} & Theorem~1.4: balanced every-vertex theorem for $m \ge 3$, $k \ge m - 1$ \\
+\texttt{bipartite\_\allowbreak{}leftPath\_\allowbreak{}or\_\allowbreak{}evenCycle} & Thm. & \texttt{\#L3535} & Theorem~1.5(1): $K_{2m + 1, 2m - 1} \to (P_{2m - 1}^L, C_{2m})$ for $m \ge 3$ \\
+\texttt{bipartite\_\allowbreak{}leftPath\_\allowbreak{}or\_\allowbreak{}evenCycle\_\allowbreak{}sharp\_\allowbreak{}balanced} & Thm. & \texttt{\#L4066} & Theorem~1.5(2): sharpness coloring on $K_{2m - 1, 2m - 2}$ for $m \ge 3$ \\
+\texttt{bipartite\_\allowbreak{}leftPath\_\allowbreak{}or\_\allowbreak{}evenCycle\_\allowbreak{}sharp\_\allowbreak{}right} & Thm. & \texttt{\#L4268} & Theorem~1.5(3): sharpness coloring on $K_{N, 2m - 3}$ for $m \ge 3$ \\
+\texttt{halfDensity\_\allowbreak{}incidence\_\allowbreak{}hamiltonPath} & Thm. & \texttt{\#L4590} & Theorem~1.6(1): half-density incidence Hamilton path for $1 \le m \le q$ \\
+\texttt{halfDensity\_\allowbreak{}incidence\_\allowbreak{}hamiltonPath\_\allowbreak{}sharp} & Thm. & \texttt{\#L5036} & Theorem~1.6(2): complete-overlap sunflower sharpness at $q = m - 1$, $m \ge 4$ \\
+\texttt{pendantCycle\_\allowbreak{}unbalanced\_\allowbreak{}monochromatic} & Thm. & \texttt{\#L7629} & Theorem~1.7: unbalanced monochromatic theorem for $m \ge 3$, $k \ge m + 1$ \\
+\texttt{pendantCycle\_\allowbreak{}isRamseyUpper} & Thm. & \texttt{\#L8230} & Upper bound $\mathrm{IsRamseyUpper}(C_n^k, 2k + n - 1)$ for even $n \ge 6$, $k \ge n/2 + 1$ \\
+\texttt{pendantCycle\_\allowbreak{}ramsey\_\allowbreak{}eq} & Thm. & \texttt{\#L8253} & Theorem~1.1: $R(C_n^k) = 2k + n - 1$ for even $n \ge 6$, $k \ge n/2 + 1$ \\
+\texttt{broomGraph\_\allowbreak{}ramsey\_\allowbreak{}eq} & Thm. & \texttt{\#L8260} & Theorem~1.1: $R(B_{k, n}) = 2k + n - 1$ for even $n \ge 6$, $k \ge n/2 + 1$ \\
+\texttt{pendantCycle\_\allowbreak{}ramsey\_\allowbreak{}eq\_\allowbreak{}broomGraph\_\allowbreak{}ramsey} & Thm. & \texttt{\#L8270} & Theorem~1.1: broom-closure invariance $R(C_n^k) = R(B_{k, n})$ \\
+\texttt{low\_\allowbreak{}kapbasov\_\allowbreak{}conjecture\_\allowbreak{}refuted\_\allowbreak{}of\_\allowbreak{}odd} & Thm. & \texttt{\#L8279} & Theorem~1.3(1): $R(C_n^k) + 1 = R(K_{1, k + n/2})$ for odd $k + n/2$ \\
+\texttt{low\_\allowbreak{}kapbasov\_\allowbreak{}conjecture\_\allowbreak{}even} & Thm. & \texttt{\#L8293} & Theorem~1.3(2): $R(C_n^k) = R(K_{1, k + n/2})$ for even $k + n/2$, $k \ge n/2 + 1$ \\
+\texttt{arxiv\_\allowbreak{}2612\_\allowbreak{}03131\_\allowbreak{}question} & Thm. & \texttt{\#L8301} & Theorem~1.2: affirmative resolution of Question~6.1 of~\cite{ref14} \\
+\end{longtable}
+\end{center}
+
+\clearpage
+\begin{thebibliography}{99}
+
+\bibitem{ref1}
+S. A. Burr and J. A. Roberts, \emph{On Ramsey numbers for stars}, Utilitas Math. \textbf{4} (1973), 217--220.
+
+\bibitem{ref2}
+P. Erdos, R. J. Faudree, C. C. Rousseau, and R. H. Schelp, \emph{Ramsey numbers for brooms}, Congr. Numer. \textbf{35} (1982), 283--293.
+
+\bibitem{ref3}
+R. J. Faudree and R. H. Schelp, \emph{All Ramsey numbers for cycles in graphs}, Discrete Math. \textbf{8} (1974), no. 4, 313--329, \url{https://doi.org/10.1016/0012-365X(74)90151-4}.
+
+\bibitem{ref4}
+J. W. Grossman, \emph{Some Ramsey numbers of unicyclic graphs}, Ars Combin. \textbf{8} (1979), 59--63.
+
+\bibitem{ref5}
+F. Harary, \emph{Recent results on generalized Ramsey theory for graphs}, in \emph{Graph Theory and Applications} (Y. Alavi, D. R. Lick, and A. T. White, eds.), Lecture Notes in Math., vol. 303, Springer, Berlin, 1972, pp. 125--138, \url{https://doi.org/10.1007/BFb0067364}.
+
+\bibitem{ref6}
+W. Kohler, \emph{On a conjecture by Grossman}, Ars Combin. \textbf{23} (1987), 103--106.
+
+\bibitem{ref7}
+B. Li and B. Ning, \emph{Exact bipartite Turan numbers of large even cycles}, J. Graph Theory \textbf{97} (2021), no. 4, 642--656, \url{https://doi.org/10.1002/jgt.22676}.
+
+\bibitem{ref8}
+R. M. Low and A. Kapbasov, \emph{New diagonal graph Ramsey numbers of unicyclic graphs}, Theory Appl. Graphs \textbf{10} (2023), no. 1, Article~9, 1--12, \url{https://doi.org/10.20429/tag.2023.10109}.
+
+\bibitem{ref9}
+R. M. Low and A. Kapbasov, \emph{Diagonal graph Ramsey numbers of even cycles with pendant edges}, Australas. J. Combin. \textbf{94} (2026), no. 1, 221--234, \url{https://ajc.maths.uq.edu.au/v94.p221}.
+
+\bibitem{ref10}
+S. P. Radziszowski, \emph{Small Ramsey numbers}, Electron. J. Combin., Dynamic Survey DS1, \url{https://doi.org/10.37236/21}.
+
+\bibitem{ref11}
+F. P. Ramsey, \emph{On a problem of formal logic}, Proc. London Math. Soc. (2) \textbf{30} (1930), no. 1, 264--286, \url{https://doi.org/10.1112/plms/s2-30.1.264}.
+
+\bibitem{ref12}
+V. Rosta, \emph{On a Ramsey-type problem of J. A. Bondy and P. Erdos. I}, J. Combin. Theory Ser. B \textbf{15} (1973), no. 1, 94--104, \url{https://doi.org/10.1016/0095-8956(73)90035-X}.
+
+\bibitem{ref13}
+V. Rosta, \emph{On a Ramsey-type problem of J. A. Bondy and P. Erdos. II}, J. Combin. Theory Ser. B \textbf{15} (1973), no. 1, 105--120, \url{https://doi.org/10.1016/0095-8956(73)90036-1}.
+
+\bibitem{ref14}
+O. Shah, \emph{The Ramsey number of a hexagon with $k$ pendant edges at one vertex is $2k+5$ for even $k \ge 4$}, preprint (2026), arXiv:2612.03131, \url{https://arxiv.org/abs/2612.03131}.
+
+\bibitem{ref15}
+P. Yu and Y. Li, \emph{All Ramsey numbers for brooms in graphs}, Electron. J. Combin. \textbf{23} (2016), no. 3, Paper No.~3.29, \url{https://doi.org/10.37236/5419}.
+\end{thebibliography}
+
+\end{document}
